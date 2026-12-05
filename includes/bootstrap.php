@@ -5,7 +5,10 @@ date_default_timezone_set('Asia/Jakarta');
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
-
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/csrf.php';
+require_once __DIR__ . '/flash.php';
 $data = require __DIR__ . '/content.php';
 $today = date('Y-m-d');
 

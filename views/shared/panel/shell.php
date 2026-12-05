@@ -20,7 +20,8 @@ $panelView = $panelViews[$tab] ?? 'operations.php';
     </aside>
     <div class="ops-main">
         <header class="ops-header"><span>SAZAGLAMP <span aria-hidden="true">/</span> <?= e(ucfirst($role)) ?></span></header>
-        <div class="ops-content stack">
+                <div class="ops-content stack">
+            <?php if ($flash = flash_pull()): ?><p class="flash flash-<?= e($flash['type']) ?>" role="status"><strong><?= e($flash['message']) ?></strong></p><?php endif; ?>
             <?php require __DIR__ . '/' . $panelView; ?>
         </div>
     </div>
