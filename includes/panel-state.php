@@ -25,8 +25,12 @@ if (!isset($tabs[$tab])) {
 $branchOptions = array_map('brand_name', array_column($data['branches'], 'name', 'id'));
 $rooms = $data['room_types'];
 if ($role === 'staff') {
-    $rooms = array_filter($rooms, function ($room) { return $room['branch_id'] === 1; });
-    $branchOptions = [1 => $branchOptions[1]];
+    // Cabang diambil dari akun yang login, bukan angka tetap.
+    $staffBranch = (int) $authUser['branch_id'];
+    $rooms = array_filter($rooms, function ($room) use ($staffBranch) {
+        return $room['branch_id'] === $staffBranch;
+    });
+    $branchOptions = [$staffBranch => $branchOptions[$staffBranch]];
 }
 $roomIds = array_column($rooms, 'id');
 $bookings = array_values(array_filter($data['bookings'], function ($booking) use ($roomIds) {
