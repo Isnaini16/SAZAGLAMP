@@ -73,3 +73,25 @@ function require_role(array $roles): array
     }
     return $user;
 }
+
+
+/**
+ * Cek email + password. Mengembalikan data user jika cocok dan akun aktif,
+ * atau null jika salah. Pesan galat sengaja tidak membedakan email/password.
+ */
+function auth_attempt(string $email, string $password): ?array
+{
+    $stmt = db()->prepare(
+        'SELECT id, branch_id, name, email, password, role
+         FROM users
+         WHERE email = :email AND is_active = 1
+         LIMIT 1'
+    );
+    $stmt->execute(['email' => $email]);
+    $user = $stmt->fetch();
+
+    if (!$user || !password_verify($password, $user['password'])) {
+        return null;
+    }
+    return $user;
+}
