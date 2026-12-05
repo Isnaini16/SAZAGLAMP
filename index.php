@@ -16,6 +16,11 @@ if ($page === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $loginError = 'Email atau password salah.';
 }
+// Panel hanya untuk admin/staff yang sudah login. Role diambil dari session, bukan URL.
+$authUser = null;
+if ($page === 'panel') {
+    $authUser = require_role(['admin', 'staff']);
+}
 
 require __DIR__ . '/includes/layout.php';
 

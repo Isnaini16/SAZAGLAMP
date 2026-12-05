@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/panel-layout.php';
 
-$role = query('role') === 'admin' ? 'admin' : 'staff';
+$role = $authUser['role'];
 $tabs = [
     'dashboard' => ['Ringkasan', '⌂'],
     'bookings' => ['Transaksi', '▤'],
