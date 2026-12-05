@@ -1589,3 +1589,8 @@ td .text-arrow {
 .qris-download:disabled {
     opacity: .85;
 }
+
+/* Notifikasi panel */
+.flash { margin: 0; padding: 12px 16px; border-radius: 8px; border: 1px solid #A4B39B; background: #FFFFFF; color: #252923; }
+.flash-success { border-color: #566B49; }
+.flash-error { border-color: #A58060; }
