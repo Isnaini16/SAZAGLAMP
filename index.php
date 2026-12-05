@@ -16,6 +16,14 @@ if ($page === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $loginError = 'Email atau password salah.';
 }
+
+// Keluar: hapus session lalu kembali ke halaman login.
+if (query('action') === 'logout') {
+    auth_logout();
+    header('Location: ' . url('login'));
+    exit;
+}
+
 // Panel hanya untuk admin/staff yang sudah login. Role diambil dari session, bukan URL.
 $authUser = null;
 if ($page === 'panel') {
