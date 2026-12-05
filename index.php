@@ -1,5 +1,22 @@
 <?php
 require __DIR__ . '/includes/bootstrap.php';
+
+// Proses login harus sebelum ada output HTML supaya redirect bisa jalan.
+$loginError = '';
+$loginEmail = '';
+if ($page === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $loginEmail = trim((string) ($_POST['email'] ?? ''));
+    $user = auth_attempt($loginEmail, (string) ($_POST['password'] ?? ''));
+    if ($user !== null) {
+        auth_login($user);
+        header('Location: ' . ($user['role'] === 'user'
+            ? url('account')
+            : panel_url('dashboard', $user['role'])));
+        exit;
+    }
+    $loginError = 'Email atau password salah.';
+}
+
 require __DIR__ . '/includes/layout.php';
 
 render_header($page, $pageTitle);
