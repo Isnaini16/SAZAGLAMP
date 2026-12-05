@@ -1,7 +1,9 @@
 <?php
 require_once __DIR__ . '/panel-layout.php';
+require_once __DIR__ . '/panel-data.php';
 
 $role = $authUser['role'];
+$data = panel_data(); // data asli dari database, menggantikan content.php
 $tabs = [
     'dashboard' => ['Ringkasan', '⌂'],
     'bookings' => ['Transaksi', '▤'],
