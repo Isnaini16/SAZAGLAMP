@@ -64,6 +64,7 @@ function render_panel_cells(string $tab, array $row, array $data, string $role):
         $labels = [
             'approve' => 'Setujui pembatalan', 'reject' => 'Tolak pembatalan',
             'complete_dummy_refund' => 'Catat refund', 'check_in' => 'Check-in', 'check_out' => 'Check-out',
+                        'create' => 'Tambah data', 'update' => 'Ubah data', 'delete' => 'Hapus data',
         ];
         ?>
         <td><?= e($actor['name'] ?? 'Pengelola') ?></td>
