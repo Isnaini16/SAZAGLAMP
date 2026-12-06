@@ -514,3 +514,81 @@ function panel_save_checklist(PDO $pdo, array $authUser, int $stayId): void
         }
     }
 }
+
+/**
+ * Check-in, check-out, dan simpan checklist. $id adalah ID reservasi.
+ * Aturan bisnis utama dijalankan oleh stored procedure sp_check_in dan sp_check_out.
+ */
+function panel_stays(array $authUser, string $form, int $id): string
+{
+    if ($form !== 'stay') {
+        throw new RuntimeException('Aksi tidak dikenali.');
+    }
+    $stage = (string) ($_POST['stage'] ?? 'save');
+    if (!in_array($stage, ['check_in', 'check_out', 'save'], true)) {
+        throw new RuntimeException('Aksi tidak dikenali.');
+    }
+
+    $pdo = db();
+    $stmt = $pdo->prepare(
+        'SELECT b.status, b.check_in, b.check_out, r.branch_id
+         FROM bookings b JOIN room_types r ON r.id = b.room_type_id
+         WHERE b.id = :id'
+    );
+    $stmt->execute(['id' => $id]);
+    $booking = $stmt->fetch();
+    if (!$booking) {
+        throw new RuntimeException('Reservasi tidak ditemukan.');
+    }
+    if ($authUser['role'] !== 'admin' && (int) $booking['branch_id'] !== (int) $authUser['branch_id']) {
+        throw new RuntimeException('Reservasi ini bukan milik cabang Anda.');
+    }
+
+    $findStay = function () use ($pdo, $id): int {
+        $stmt = $pdo->prepare('SELECT id FROM stays WHERE booking_id = :id');
+        $stmt->execute(['id' => $id]);
+        return (int) $stmt->fetchColumn();
+    };
+    $today = date('Y-m-d');
+
+    if ($stage === 'check_in') {
+        if ($booking['status'] !== 'confirmed') {
+            throw new RuntimeException('Hanya reservasi berstatus terkonfirmasi yang dapat check-in.');
+        }
+        if ($booking['check_in'] !== $today) {
+            throw new RuntimeException('Check-in hanya dapat diproses pada tanggal check-in.');
+        }
+        $call = $pdo->prepare('CALL sp_check_in(:booking, :actor)');
+        $call->execute(['booking' => $id, 'actor' => $authUser['id']]);
+        $call->closeCursor();
+        panel_save_checklist($pdo, $authUser, $findStay());
+        return 'Check-in berhasil diproses.';
+    }
+
+    // Simpan checklist dan check-out membutuhkan catatan menginap (stay).
+    $stayId = $findStay();
+    if ($stayId === 0 || $booking['status'] !== 'checked_in') {
+        throw new RuntimeException('Lakukan check-in terlebih dahulu.');
+    }
+    $notes = panel_text('notes', 'Catatan menginap', 1000, false);
+    panel_save_checklist($pdo, $authUser, $stayId);
+    $stmt = $pdo->prepare('UPDATE stays SET notes = :notes WHERE id = :id');
+    $stmt->execute(['notes' => $notes, 'id' => $stayId]);
+
+    if ($stage === 'save') {
+        return 'Checklist disimpan.';
+    }
+
+    if ($booking['check_out'] !== $today) {
+        throw new RuntimeException('Check-out hanya dapat diproses pada tanggal check-out.');
+    }
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM stay_checklists WHERE stay_id = :id AND is_checked = 0');
+    $stmt->execute(['id' => $stayId]);
+    if ((int) $stmt->fetchColumn() > 0) {
+        throw new RuntimeException('Semua item checklist harus dicentang sebelum check-out.');
+    }
+    $call = $pdo->prepare('CALL sp_check_out(:booking, :actor, :notes)');
+    $call->execute(['booking' => $id, 'actor' => $authUser['id'], 'notes' => $notes]);
+    $call->closeCursor();
+    return 'Check-out berhasil diproses.';
+}
