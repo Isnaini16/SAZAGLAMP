@@ -25,9 +25,7 @@ function panel_log(array $authUser, string $action, string $entity, ?int $entity
  */
 function panel_categories(array $authUser, string $form, int $id): string
 {
-    if ($authUser['role'] !== 'admin') {
-        throw new RuntimeException('Hanya admin yang dapat mengelola kategori kamar.');
-    }
+
     $pdo = db();
 
     if ($form === 'delete') {
