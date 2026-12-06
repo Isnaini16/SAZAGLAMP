@@ -64,6 +64,7 @@ function render_panel_cells(string $tab, array $row, array $data, string $role):
         $labels = [
             'approve' => 'Setujui pembatalan', 'reject' => 'Tolak pembatalan',
             'complete_dummy_refund' => 'Catat refund', 'check_in' => 'Check-in', 'check_out' => 'Check-out',
+                        'create' => 'Tambah data', 'update' => 'Ubah data', 'delete' => 'Hapus data',
         ];
         ?>
         <td><?= e($actor['name'] ?? 'Pengelola') ?></td>
@@ -109,20 +110,58 @@ function chart(array $values, string $label, string $suffix = ''): void
 
 function statistics_view(array $rooms, array $bookings, array $requests): void
 {
-    $bookingCounts = ['1–7' => 0, '8–14' => 0, '15–21' => 0, '22–akhir' => count($bookings)];
+    $monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    $monthStart = new DateTimeImmutable('first day of this month 00:00:00');
+    $monthEnd = $monthStart->modify('first day of next month');
+    $periodLabel = $monthNames[(int) $monthStart->format('n') - 1] . ' ' . $monthStart->format('Y');
+    $daysInMonth = (int) $monthStart->format('t');
+
+    // Jumlah booking bulan ini, dikelompokkan per minggu menurut tanggal pembuatan.
+    $bookingCounts = ['1–7' => 0, '8–14' => 0, '15–21' => 0, '22–akhir' => 0];
+    foreach ($bookings as $booking) {
+        if (substr($booking['created_at'], 0, 7) !== $monthStart->format('Y-m')) {
+            continue;
+        }
+        $day = (int) substr($booking['created_at'], 8, 2);
+        $key = $day <= 7 ? '1–7' : ($day <= 14 ? '8–14' : ($day <= 21 ? '15–21' : '22–akhir'));
+        $bookingCounts[$key]++;
+    }
+
     $statuses = array_count_values(array_column($requests, 'status'));
     $cancelCounts = [
         'Menunggu' => $statuses['pending'] ?? 0,
         'Disetujui' => $statuses['approved'] ?? 0,
         'Ditolak' => $statuses['rejected'] ?? 0,
     ];
-    $stockUsage = array_fill_keys(array_column($rooms, 'name'), 0);
-    if (isset($stockUsage['Highland Dome'])) {
-        $stockUsage['Highland Dome'] = 0.4;
+
+    // Pemakaian stok bulan ini: malam-unit terpakai dibanding (stok x jumlah hari).
+    $usedStatuses = ['confirmed', 'checked_in', 'completed'];
+    $stockUsage = [];
+    foreach ($rooms as $room) {
+        $used = 0;
+        foreach ($bookings as $booking) {
+            if ($booking['room_type_id'] !== $room['id'] || !in_array($booking['status'], $usedStatuses, true)) {
+                continue;
+            }
+            $start = new DateTimeImmutable($booking['check_in']);
+            $end = new DateTimeImmutable($booking['check_out']);
+            if ($start < $monthStart) {
+                $start = $monthStart;
+            }
+            if ($end > $monthEnd) {
+                $end = $monthEnd;
+            }
+            if ($end > $start) {
+                $used += $booking['quantity'] * $start->diff($end)->days;
+            }
+        }
+        $capacity = $room['total_stock'] * $daysInMonth;
+        $label = isset($stockUsage[$room['name']]) ? $room['name'] . ' #' . $room['id'] : $room['name'];
+        $stockUsage[$label] = $capacity > 0 ? min(100, round($used * 100 / $capacity, 1)) : 0;
     }
     ?>
     <div class="box stack">
-        <div class="section-heading compact"><div><h2>Statistik reservasi</h2><p>Ringkasan pemesanan dan penggunaan kamar</p></div><label class="search-label">Periode<select disabled><option>November 2026</option></select></label></div>
+        <div class="section-heading compact"><div><h2>Statistik reservasi</h2><p>Ringkasan pemesanan dan penggunaan kamar</p></div><label class="search-label">Periode<select disabled><option><?= e($periodLabel) ?></option></select></label></div>
         <div class="report-grid">
             <section><h3>Booking per tanggal pembuatan</h3><?php chart($bookingCounts, 'Jumlah booking per minggu'); ?></section>
             <section><h3>Pengajuan pembatalan</h3><?php chart($cancelCounts, 'Jumlah pembatalan per status'); ?></section>

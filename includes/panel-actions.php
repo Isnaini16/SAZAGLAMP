@@ -95,8 +95,11 @@ function panel_handle_post(array $authUser): void
             $message = panel_articles($authUser, $form, $id);
         } elseif ($tab === 'users') {
             $message = panel_users($authUser, $form, $id);
+        } elseif ($tab === 'stays') {
+            $message = panel_stays($authUser, $form, $id);
+        } elseif ($tab === 'cancellations') {
+            $message = panel_cancellations($authUser, $form, $id);
         } else {
-
             throw new RuntimeException('Fitur ini belum tersedia.');
         }
         flash_set('success', $message);
@@ -106,9 +109,14 @@ function panel_handle_post(array $authUser): void
             $target = panel_url($tab, $role, array_filter(['form' => $form, 'id' => $id])) . '#form-panel';
         }
     } catch (PDOException $e) {
-        $text = $e->getCode() === '23000'
-            ? 'Data tidak dapat diproses: nama sudah dipakai atau data masih digunakan.'
-            : 'Terjadi kesalahan pada database.';
+        if ($e->getCode() === '23000') {
+            $text = 'Data tidak dapat diproses: nama sudah dipakai atau data masih digunakan.';
+        } elseif ($e->getCode() === '45000') {
+            // Pesan dari stored procedure (aturan bisnis), aman ditampilkan.
+            $text = (string) ($e->errorInfo[2] ?? 'Aksi tidak dapat diproses.');
+        } else {
+            $text = 'Terjadi kesalahan pada database.';
+        }
         flash_set('error', $text);
     }
 
@@ -477,4 +485,178 @@ function panel_users(array $authUser, string $form, int $id): string
     $stmt->execute($f);
     panel_log($authUser, 'update', 'users', $id, $f['email'] . ' (' . $f['role'] . ')');
     return 'Akun diperbarui.';
+}
+
+/**
+ * Daftar item checklist serah terima. Namanya harus sama dengan yang dibuat sp_check_in.
+ */
+function panel_checklist_items(): array
+{
+    return [
+        'check_in'  => ['Kebersihan kamar', 'Kondisi fasilitas', 'Penyerahan kunci'],
+        'check_out' => ['Pengembalian kunci', 'Pemeriksaan kamar'],
+    ];
+}
+
+/**
+ * Simpan centang checklist dari form untuk satu catatan menginap.
+ */
+function panel_save_checklist(PDO $pdo, array $authUser, int $stayId): void
+{
+    $stmt = $pdo->prepare(
+        'UPDATE stay_checklists
+         SET is_checked = :is_checked, checked_by = :checked_by, checked_at = :checked_at
+         WHERE stay_id = :stay_id AND stage = :stage AND item_name = :item_name'
+    );
+    foreach (panel_checklist_items() as $stage => $names) {
+        foreach ($names as $index => $itemName) {
+            $checked = isset($_POST[$stage . '_' . $index]);
+            $stmt->execute([
+                'is_checked' => $checked ? 1 : 0,
+                'checked_by' => $checked ? $authUser['id'] : null,
+                'checked_at' => $checked ? date('Y-m-d H:i:s') : null,
+                'stay_id'    => $stayId,
+                'stage'      => $stage,
+                'item_name'  => $itemName,
+            ]);
+        }
+    }
+}
+
+/**
+ * Check-in, check-out, dan simpan checklist. $id adalah ID reservasi.
+ * Aturan bisnis utama dijalankan oleh stored procedure sp_check_in dan sp_check_out.
+ */
+function panel_stays(array $authUser, string $form, int $id): string
+{
+    if ($form !== 'stay') {
+        throw new RuntimeException('Aksi tidak dikenali.');
+    }
+    $stage = (string) ($_POST['stage'] ?? 'save');
+    if (!in_array($stage, ['check_in', 'check_out', 'save'], true)) {
+        throw new RuntimeException('Aksi tidak dikenali.');
+    }
+
+    $pdo = db();
+    $stmt = $pdo->prepare(
+        'SELECT b.status, b.check_in, b.check_out, r.branch_id
+         FROM bookings b JOIN room_types r ON r.id = b.room_type_id
+         WHERE b.id = :id'
+    );
+    $stmt->execute(['id' => $id]);
+    $booking = $stmt->fetch();
+    if (!$booking) {
+        throw new RuntimeException('Reservasi tidak ditemukan.');
+    }
+    if ($authUser['role'] !== 'admin' && (int) $booking['branch_id'] !== (int) $authUser['branch_id']) {
+        throw new RuntimeException('Reservasi ini bukan milik cabang Anda.');
+    }
+
+    $findStay = function () use ($pdo, $id): int {
+        $stmt = $pdo->prepare('SELECT id FROM stays WHERE booking_id = :id');
+        $stmt->execute(['id' => $id]);
+        return (int) $stmt->fetchColumn();
+    };
+    $today = date('Y-m-d');
+
+    if ($stage === 'check_in') {
+        if ($booking['status'] !== 'confirmed') {
+            throw new RuntimeException('Hanya reservasi berstatus terkonfirmasi yang dapat check-in.');
+        }
+        if ($booking['check_in'] !== $today) {
+            throw new RuntimeException('Check-in hanya dapat diproses pada tanggal check-in.');
+        }
+        $call = $pdo->prepare('CALL sp_check_in(:booking, :actor)');
+        $call->execute(['booking' => $id, 'actor' => $authUser['id']]);
+        $call->closeCursor();
+        panel_save_checklist($pdo, $authUser, $findStay());
+        return 'Check-in berhasil diproses.';
+    }
+
+    // Simpan checklist dan check-out membutuhkan catatan menginap (stay).
+    $stayId = $findStay();
+    if ($stayId === 0 || $booking['status'] !== 'checked_in') {
+        throw new RuntimeException('Lakukan check-in terlebih dahulu.');
+    }
+    $notes = panel_text('notes', 'Catatan menginap', 1000, false);
+    panel_save_checklist($pdo, $authUser, $stayId);
+    $stmt = $pdo->prepare('UPDATE stays SET notes = :notes WHERE id = :id');
+    $stmt->execute(['notes' => $notes, 'id' => $stayId]);
+
+    if ($stage === 'save') {
+        return 'Checklist disimpan.';
+    }
+
+    if ($booking['check_out'] !== $today) {
+        throw new RuntimeException('Check-out hanya dapat diproses pada tanggal check-out.');
+    }
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM stay_checklists WHERE stay_id = :id AND is_checked = 0');
+    $stmt->execute(['id' => $stayId]);
+    if ((int) $stmt->fetchColumn() > 0) {
+        throw new RuntimeException('Semua item checklist harus dicentang sebelum check-out.');
+    }
+    $call = $pdo->prepare('CALL sp_check_out(:booking, :actor, :notes)');
+    $call->execute(['booking' => $id, 'actor' => $authUser['id'], 'notes' => $notes]);
+    $call->closeCursor();
+    return 'Check-out berhasil diproses.';
+}
+
+/**
+ * Tinjau pengajuan pembatalan (setuju/tolak) dan catat refund.
+ * $id adalah ID pengajuan (cancellation_requests).
+ * Perhitungan refund dilakukan oleh stored procedure sp_review_cancellation.
+ */
+function panel_cancellations(array $authUser, string $form, int $id): string
+{
+    if ($form !== 'review' && $form !== 'refund') {
+        throw new RuntimeException('Aksi tidak dikenali.');
+    }
+
+    $pdo = db();
+    $stmt = $pdo->prepare(
+        'SELECT c.status, c.refund_status, r.branch_id
+         FROM cancellation_requests c
+         JOIN bookings b ON b.id = c.booking_id
+         JOIN room_types r ON r.id = b.room_type_id
+         WHERE c.id = :id'
+    );
+    $stmt->execute(['id' => $id]);
+    $request = $stmt->fetch();
+    if (!$request) {
+        throw new RuntimeException('Pengajuan tidak ditemukan.');
+    }
+    if ($authUser['role'] !== 'admin' && (int) $request['branch_id'] !== (int) $authUser['branch_id']) {
+        throw new RuntimeException('Pengajuan ini bukan milik cabang Anda.');
+    }
+
+    if ($form === 'review') {
+        if ($request['status'] !== 'pending') {
+            throw new RuntimeException('Pengajuan ini sudah diproses.');
+        }
+        $decision = (string) ($_POST['decision'] ?? '');
+        if (!in_array($decision, ['approved', 'rejected'], true)) {
+            throw new RuntimeException('Keputusan tidak valid.');
+        }
+        // Penolakan wajib disertai alasan.
+        $notes = panel_text('staff_notes', 'Catatan staff', 1000, $decision === 'rejected');
+
+        $call = $pdo->prepare('CALL sp_review_cancellation(:request, :actor, :approve, :notes)');
+        $call->execute([
+            'request' => $id,
+            'actor'   => $authUser['id'],
+            'approve' => $decision === 'approved' ? 1 : 0,
+            'notes'   => $notes,
+        ]);
+        $call->closeCursor();
+        return $decision === 'approved' ? 'Pembatalan disetujui.' : 'Pembatalan ditolak.';
+    }
+
+    if ($request['status'] !== 'approved' || $request['refund_status'] !== 'pending') {
+        throw new RuntimeException('Tidak ada refund yang menunggu untuk pengajuan ini.');
+    }
+    $notes = panel_text('refund_notes', 'Catatan refund', 1000);
+    $call = $pdo->prepare('CALL sp_complete_dummy_refund(:request, :actor, :notes)');
+    $call->execute(['request' => $id, 'actor' => $authUser['id'], 'notes' => $notes]);
+    $call->closeCursor();
+    return 'Refund ditandai selesai.';
 }
