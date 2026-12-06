@@ -89,7 +89,10 @@ function panel_handle_post(array $authUser): void
     try {
         if ($tab === 'categories') {
             $message = panel_categories($authUser, $form, $id);
+        } elseif ($tab === 'rooms') {
+            $message = panel_rooms($authUser, $form, $id);
         } else {
+
             throw new RuntimeException('Fitur ini belum tersedia.');
         }
         flash_set('success', $message);
