@@ -89,7 +89,14 @@ function panel_handle_post(array $authUser): void
     try {
         if ($tab === 'categories') {
             $message = panel_categories($authUser, $form, $id);
+        } elseif ($tab === 'rooms') {
+            $message = panel_rooms($authUser, $form, $id);
+        } elseif ($tab === 'articles') {
+            $message = panel_articles($authUser, $form, $id);
+        } elseif ($tab === 'users') {
+            $message = panel_users($authUser, $form, $id);
         } else {
+
             throw new RuntimeException('Fitur ini belum tersedia.');
         }
         flash_set('success', $message);
@@ -107,4 +114,367 @@ function panel_handle_post(array $authUser): void
 
     header('Location: ' . $target);
     exit;
+}
+
+/**
+ * Ambil teks dari form, rapikan, dan validasi panjangnya.
+ */
+function panel_text(string $key, string $label, int $max, bool $required = true): ?string
+{
+    $value = trim((string) ($_POST[$key] ?? ''));
+    if ($value === '') {
+        if ($required) {
+            throw new RuntimeException($label . ' wajib diisi.');
+        }
+        return null;
+    }
+    if (mb_strlen($value) > $max) {
+        throw new RuntimeException($label . ' maksimal ' . $max . ' karakter.');
+    }
+    return $value;
+}
+
+/**
+ * Ambil angka bulat dari form dengan batas minimum dan maksimum.
+ */
+function panel_int(string $key, string $label, int $min, ?int $max = null): int
+{
+    $raw = $_POST[$key] ?? '';
+    if (!is_string($raw) || !preg_match('/^\d+$/', $raw)) {
+        throw new RuntimeException($label . ' harus berupa angka bulat.');
+    }
+    $value = (int) $raw;
+    if ($value < $min || ($max !== null && $value > $max)) {
+        throw new RuntimeException($label . ' harus bernilai ' . $min . ($max !== null ? ' sampai ' . $max : ' atau lebih') . '.');
+    }
+    return $value;
+}
+
+/**
+ * Tambah, ubah, hapus tipe kamar. Staff hanya boleh mengubah kamar cabangnya.
+ */
+function panel_rooms(array $authUser, string $form, int $id): string
+{
+    $pdo = db();
+    $isAdmin = $authUser['role'] === 'admin';
+
+    if (!$isAdmin && $form !== 'edit') {
+        throw new RuntimeException('Hanya admin yang dapat menambah atau menghapus tipe kamar.');
+    }
+
+    // Untuk ubah/hapus: pastikan kamar ada dan staff hanya menyentuh cabangnya.
+    if ($form === 'edit' || $form === 'delete') {
+        $stmt = $pdo->prepare('SELECT branch_id FROM room_types WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+        $room = $stmt->fetch();
+        if (!$room) {
+            throw new RuntimeException('Tipe kamar tidak ditemukan.');
+        }
+        if (!$isAdmin && (int) $room['branch_id'] !== (int) $authUser['branch_id']) {
+            throw new RuntimeException('Anda hanya dapat mengelola kamar di cabang Anda.');
+        }
+    }
+
+    if ($form === 'delete') {
+        $stmt = $pdo->prepare('DELETE FROM room_types WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+        panel_log($authUser, 'delete', 'room_types', $id, null);
+        return 'Tipe kamar dihapus.';
+    }
+
+    if ($form !== 'add' && $form !== 'edit') {
+        throw new RuntimeException('Aksi tidak dikenali.');
+    }
+
+    $name        = panel_text('name', 'Nama kamar', 100);
+    $branchId    = $isAdmin ? panel_int('branch_id', 'Cabang', 1) : (int) $authUser['branch_id'];
+    $categoryId  = panel_int('category_id', 'Kategori', 1);
+    $capacity    = panel_int('capacity', 'Kapasitas', 1, 50);
+    $stock       = panel_int('total_stock', 'Stok total', 0, 1000);
+    $price       = panel_int('price_per_night', 'Tarif per malam', 0, 999999999);
+    $isActive    = panel_int('is_active', 'Status', 0, 1);
+    $facilities  = panel_text('facilities', 'Fasilitas', 1000, false);
+    $description = panel_text('description', 'Deskripsi', 2000, false);
+    $cover       = panel_text('cover_image', 'Path gambar', 255, false);
+
+    if ($cover !== null && !preg_match('#^assets/img/[A-Za-z0-9._/-]+$#', $cover)) {
+        throw new RuntimeException('Path gambar harus diawali assets/img/.');
+    }
+
+    $check = $pdo->prepare('SELECT 1 FROM branches WHERE id = :id');
+    $check->execute(['id' => $branchId]);
+    if (!$check->fetchColumn()) {
+        throw new RuntimeException('Cabang tidak ditemukan.');
+    }
+    $check = $pdo->prepare('SELECT 1 FROM room_categories WHERE id = :id');
+    $check->execute(['id' => $categoryId]);
+    if (!$check->fetchColumn()) {
+        throw new RuntimeException('Kategori tidak ditemukan.');
+    }
+
+    $params = [
+        'branch_id'       => $branchId,
+        'category_id'     => $categoryId,
+        'name'            => $name,
+        'description'     => $description,
+        'capacity'        => $capacity,
+        'total_stock'     => $stock,
+        'price_per_night' => $price,
+        'facilities'      => $facilities,
+        'cover_image'     => $cover,
+        'is_active'       => $isActive,
+    ];
+
+    if ($form === 'add') {
+        $stmt = $pdo->prepare(
+            'INSERT INTO room_types (branch_id, category_id, name, description, capacity, total_stock, price_per_night, facilities, cover_image, is_active)
+             VALUES (:branch_id, :category_id, :name, :description, :capacity, :total_stock, :price_per_night, :facilities, :cover_image, :is_active)'
+        );
+        $stmt->execute($params);
+        panel_log($authUser, 'create', 'room_types', (int) $pdo->lastInsertId(), $name);
+        return 'Tipe kamar ditambahkan.';
+    }
+
+    $params['id'] = $id;
+    $stmt = $pdo->prepare(
+        'UPDATE room_types SET branch_id = :branch_id, category_id = :category_id, name = :name, description = :description,
+         capacity = :capacity, total_stock = :total_stock, price_per_night = :price_per_night, facilities = :facilities,
+         cover_image = :cover_image, is_active = :is_active WHERE id = :id'
+    );
+    $stmt->execute($params);
+    panel_log($authUser, 'update', 'room_types', $id, $name);
+    return 'Tipe kamar diperbarui.';
+}
+
+/**
+ * Tambah, ubah, hapus artikel. Hanya admin.
+ */
+function panel_articles(array $authUser, string $form, int $id): string
+{
+    if ($authUser['role'] !== 'admin') {
+        throw new RuntimeException('Hanya admin yang dapat mengelola artikel.');
+    }
+    $pdo = db();
+
+    if ($form === 'delete') {
+        $stmt = $pdo->prepare('DELETE FROM articles WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+        if ($stmt->rowCount() !== 1) {
+            throw new RuntimeException('Artikel tidak ditemukan.');
+        }
+        panel_log($authUser, 'delete', 'articles', $id, null);
+        return 'Artikel dihapus.';
+    }
+
+    if ($form !== 'add' && $form !== 'edit') {
+        throw new RuntimeException('Aksi tidak dikenali.');
+    }
+
+    $title   = panel_text('title', 'Judul', 200);
+    $slug    = panel_text('slug', 'Slug', 220);
+    $excerpt = panel_text('excerpt', 'Ringkasan', 500, false);
+    $content = panel_text('content', 'Isi artikel', 50000);
+    $cover   = panel_text('cover_image', 'Path gambar', 255, false);
+    $status  = (string) ($_POST['status'] ?? '');
+
+    if (!in_array($status, ['draft', 'published'], true)) {
+        throw new RuntimeException('Status artikel tidak valid.');
+    }
+    if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
+        throw new RuntimeException('Slug hanya boleh huruf kecil, angka, dan tanda hubung.');
+    }
+    if ($cover !== null && !preg_match('#^assets/img/[A-Za-z0-9._/-]+$#', $cover)) {
+        throw new RuntimeException('Path gambar harus diawali assets/img/.');
+    }
+
+    $check = $pdo->prepare('SELECT 1 FROM articles WHERE slug = :slug AND id <> :id');
+    $check->execute(['slug' => $slug, 'id' => $id]);
+    if ($check->fetchColumn()) {
+        throw new RuntimeException('Slug sudah dipakai artikel lain.');
+    }
+
+    if ($form === 'add') {
+        $stmt = $pdo->prepare(
+            'INSERT INTO articles (author_id, title, slug, excerpt, content, cover_image, status, published_at)
+             VALUES (:author_id, :title, :slug, :excerpt, :content, :cover_image, :status, :published_at)'
+        );
+        $stmt->execute([
+            'author_id'    => $authUser['id'],
+            'title'        => $title,
+            'slug'         => $slug,
+            'excerpt'      => $excerpt,
+            'content'      => $content,
+            'cover_image'  => $cover,
+            'status'       => $status,
+            'published_at' => $status === 'published' ? date('Y-m-d H:i:s') : null,
+        ]);
+        panel_log($authUser, 'create', 'articles', (int) $pdo->lastInsertId(), $title);
+        return 'Artikel ditambahkan.';
+    }
+
+    $stmt = $pdo->prepare('SELECT published_at FROM articles WHERE id = :id');
+    $stmt->execute(['id' => $id]);
+    $existing = $stmt->fetch();
+    if (!$existing) {
+        throw new RuntimeException('Artikel tidak ditemukan.');
+    }
+    // Tanggal terbit dipertahankan kalau sudah pernah terbit.
+    $publishedAt = $status === 'published'
+        ? ($existing['published_at'] ?: date('Y-m-d H:i:s'))
+        : null;
+
+    $stmt = $pdo->prepare(
+        'UPDATE articles SET title = :title, slug = :slug, excerpt = :excerpt, content = :content,
+         cover_image = :cover_image, status = :status, published_at = :published_at WHERE id = :id'
+    );
+    $stmt->execute([
+        'title'        => $title,
+        'slug'         => $slug,
+        'excerpt'      => $excerpt,
+        'content'      => $content,
+        'cover_image'  => $cover,
+        'status'       => $status,
+        'published_at' => $publishedAt,
+        'id'           => $id,
+    ]);
+    panel_log($authUser, 'update', 'articles', $id, $title);
+    return 'Artikel diperbarui.';
+}
+
+/**
+ * Validasi seluruh input form akun. Mengembalikan data siap simpan.
+ * Password hanya di-hash jika diisi (wajib saat tambah akun).
+ */
+function panel_user_fields(string $form, int $id): array
+{
+    $pdo = db();
+
+    $name  = panel_text('name', 'Nama', 100);
+    $email = strtolower((string) panel_text('email', 'Email', 150));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        throw new RuntimeException('Format email tidak valid.');
+    }
+    $phone = panel_text('phone', 'Telepon', 20, false);
+    if ($phone !== null && !preg_match('/^[0-9+\-\s()]{6,20}$/', $phone)) {
+        throw new RuntimeException('Format nomor telepon tidak valid.');
+    }
+    $address  = panel_text('address', 'Alamat', 1000, false);
+    $role     = (string) ($_POST['role'] ?? '');
+    $isActive = panel_int('is_active', 'Status', 0, 1);
+    if (!in_array($role, ['admin', 'staff', 'user'], true)) {
+        throw new RuntimeException('Peran tidak valid.');
+    }
+
+    // Hanya staff yang terikat ke cabang.
+    $branchId = null;
+    if ($role === 'staff') {
+        $raw = (string) ($_POST['branch_id'] ?? '');
+        if (!preg_match('/^\d+$/', $raw)) {
+            throw new RuntimeException('Staff wajib dipilih cabangnya.');
+        }
+        $branchId = (int) $raw;
+        $check = $pdo->prepare('SELECT 1 FROM branches WHERE id = :id');
+        $check->execute(['id' => $branchId]);
+        if (!$check->fetchColumn()) {
+            throw new RuntimeException('Cabang tidak ditemukan.');
+        }
+    }
+
+    $password = (string) ($_POST['password'] ?? '');
+    $hash = null;
+    if ($form === 'add' || $password !== '') {
+        if (strlen($password) < 8 || strlen($password) > 72) {
+            throw new RuntimeException('Password harus 8 sampai 72 karakter.');
+        }
+        $hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
+    }
+
+    $check = $pdo->prepare('SELECT 1 FROM users WHERE email = :email AND id <> :id');
+    $check->execute(['email' => $email, 'id' => $id]);
+    if ($check->fetchColumn()) {
+        throw new RuntimeException('Email sudah dipakai akun lain.');
+    }
+
+    return [
+        'name'      => $name,
+        'email'     => $email,
+        'phone'     => $phone,
+        'address'   => $address,
+        'role'      => $role,
+        'branch_id' => $branchId,
+        'is_active' => $isActive,
+        'password'  => $hash,
+    ];
+}
+
+/**
+ * Tambah, ubah, hapus akun. Hanya admin.
+ */
+function panel_users(array $authUser, string $form, int $id): string
+{
+    if ($authUser['role'] !== 'admin') {
+        throw new RuntimeException('Hanya admin yang dapat mengelola akun.');
+    }
+    $pdo = db();
+    $isSelf = $id === (int) $authUser['id'];
+
+    if ($form === 'delete') {
+        if ($isSelf) {
+            throw new RuntimeException('Anda tidak dapat menghapus akun Anda sendiri.');
+        }
+        try {
+            $stmt = $pdo->prepare('DELETE FROM users WHERE id = :id');
+            $stmt->execute(['id' => $id]);
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000') {
+                throw new RuntimeException('Akun ini sudah memiliki riwayat dan tidak dapat dihapus. Nonaktifkan saja.');
+            }
+            throw $e;
+        }
+        if ($stmt->rowCount() !== 1) {
+            throw new RuntimeException('Akun tidak ditemukan.');
+        }
+        panel_log($authUser, 'delete', 'users', $id, null);
+        return 'Akun dihapus.';
+    }
+
+    if ($form !== 'add' && $form !== 'edit') {
+        throw new RuntimeException('Aksi tidak dikenali.');
+    }
+
+    $f = panel_user_fields($form, $id);
+
+    if ($form === 'add') {
+        $stmt = $pdo->prepare(
+            'INSERT INTO users (branch_id, name, email, password, phone, address, role, is_active)
+             VALUES (:branch_id, :name, :email, :password, :phone, :address, :role, :is_active)'
+        );
+        $stmt->execute($f);
+        panel_log($authUser, 'create', 'users', (int) $pdo->lastInsertId(), $f['email'] . ' (' . $f['role'] . ')');
+        return 'Akun ditambahkan.';
+    }
+
+    $check = $pdo->prepare('SELECT 1 FROM users WHERE id = :id');
+    $check->execute(['id' => $id]);
+    if (!$check->fetchColumn()) {
+        throw new RuntimeException('Akun tidak ditemukan.');
+    }
+    if ($isSelf && ($f['role'] !== 'admin' || $f['is_active'] !== 1)) {
+        throw new RuntimeException('Anda tidak dapat menurunkan peran atau menonaktifkan akun Anda sendiri.');
+    }
+
+    $sql = 'UPDATE users SET branch_id = :branch_id, name = :name, email = :email, phone = :phone,
+            address = :address, role = :role, is_active = :is_active';
+    if ($f['password'] !== null) {
+        $sql .= ', password = :password';
+    } else {
+        unset($f['password']);
+    }
+    $sql .= ' WHERE id = :id';
+    $f['id'] = $id;
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($f);
+    panel_log($authUser, 'update', 'users', $id, $f['email'] . ' (' . $f['role'] . ')');
+    return 'Akun diperbarui.';
 }
