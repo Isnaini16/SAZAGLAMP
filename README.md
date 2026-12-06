@@ -23,9 +23,9 @@ PHP native, MySQL/MariaDB (database `db_sazaglamp`), PDO untuk panel admin/staff
 ## Akun demo (khusus pengembangan lokal)
 | Email | Peran | Password |
 |---|---|---|
-| admin@demo.test | Admin (semua cabang) | Sazaglamp123 |
-| staff@demo.test | Staff (cabang Highland) | Sazaglamp123 |
-| user@demo.test | Tamu | Sazaglamp123 |
+| admin@demo.test | Admin (semua cabang) | Admin#2026 |
+| staff@demo.test | Staff (cabang Highland) | Staff#2026 |
+| user@demo.test | Tamu | User#2026 |
 
 ## Fitur backend admin dan staff
 | Fitur | Admin | Staff |
