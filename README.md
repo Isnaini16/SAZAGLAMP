@@ -1,11 +1,59 @@
 # SAZAGLAMP
 
-#ANGGOTA:
+Website reservasi glamping multi-cabang dengan panel operasional untuk admin dan staff.
 
-#ADINDA
+## Anggota
+| Nama | Bagian |
+|---|---|
+| Adinda | (isi sesuai pembagian) |
+| Ade | (isi sesuai pembagian) |
+| Salsa | Backend admin dan staff |
+| Zahrah | Backend user |
 
-#ADE
+## Teknologi
+PHP native, MySQL/MariaDB (database `db_sazaglamp`), PDO untuk panel admin/staff, HTML, CSS, JavaScript. Dijalankan dengan XAMPP.
 
-#SALSA
+## Cara menjalankan
+1. Clone repo ke `C:\xampp\htdocs\SAZAGLAMP`.
+2. Nyalakan Apache dan MySQL di XAMPP.
+3. Buat database kosong `db_sazaglamp` di phpMyAdmin, lalu import file `.sql` di folder `database`.
+4. Atur ulang password akun demo: `C:\xampp\php\php.exe database\reset-demo-password.php`
+5. Buka `http://localhost/SAZAGLAMP/`.
 
-#ZAHRAH
+## Akun demo (khusus pengembangan lokal)
+| Email | Peran | Password |
+|---|---|---|
+| admin@demo.test | Admin (semua cabang) | Sazaglamp123 |
+| staff@demo.test | Staff (cabang Highland) | Sazaglamp123 |
+| user@demo.test | Tamu | Sazaglamp123 |
+
+## Fitur backend admin dan staff
+| Fitur | Admin | Staff |
+|---|---|---|
+| Login berbasis peran, logout | Ya | Ya |
+| Ringkasan dan statistik (data asli) | Semua cabang | Cabang sendiri |
+| Melihat transaksi | Semua cabang | Cabang sendiri |
+| Check-in dan check-out dengan checklist | Ya | Cabang sendiri |
+| Tinjau pembatalan dan catat refund | Ya | Cabang sendiri |
+| Kelola tipe kamar | Tambah, ubah, hapus | Ubah kamar cabang sendiri |
+| Kelola kategori kamar | Ya | Tidak |
+| Kelola artikel | Ya | Tidak |
+| Kelola akun pengguna | Ya | Tidak |
+| Log aktivitas | Ya | Tidak |
+
+## Keamanan
+- Query memakai prepared statement (PDO), terlindung dari SQL injection.
+- Password disimpan dengan `password_hash` (bcrypt) dan diverifikasi dengan `password_verify`.
+- Session: cookie `httponly` dan `samesite`, ID diganti saat login.
+- Token CSRF di setiap form panel.
+- Peran dan cabang diperiksa di sisi server, bukan dari URL.
+- Aturan bisnis check-in, check-out, pembatalan, dan refund dijalankan stored procedure di dalam transaksi database.
+- Setiap perubahan data pengelola tercatat di log aktivitas.
+
+## Struktur singkat
+- `index.php` pintu masuk dan router halaman
+- `includes/` koneksi database (`db.php`), autentikasi (`auth.php`), CSRF, notifikasi, data dan aksi panel (`panel-data.php`, `panel-actions.php`)
+- `views/` tampilan publik, user, admin, staff, dan panel bersama
+- `proses/` dan `api/` proses dan endpoint sisi tamu
+- `database/` skema, data awal, dan skrip reset password demo
+- `erd/` diagram ERD
