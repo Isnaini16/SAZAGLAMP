@@ -86,6 +86,7 @@ $back = e(panel_url($tab, $role));
         <h2 id="form-title">Serah terima kamar</h2>
         <?php booking_details($item, $data['room_types']); ?>
         <form method="post" class="stack">
+                        <?= csrf_field() ?>
             <input type="hidden" name="booking_id" value="<?= e($item['id']) ?>">
             <?php foreach (checklist_items() as $stage => $items): ?>
                 <h3><?= $stage === 'check_in' ? 'Check-in' : 'Check-out' ?></h3>
@@ -103,11 +104,11 @@ $back = e(panel_url($tab, $role));
             <label>Catatan menginap<textarea name="notes" rows="3"><?= e($stay['notes'] ?? '') ?></textarea></label>
             <div class="actions">
                 <?php if ($item['status'] === 'confirmed'): ?>
-                    <button class="button" type="submit" name="stage" value="check_in" disabled>Proses check-in</button>
+                    <button class="button" type="submit" name="stage" value="check_in">Proses check-in</button>
                 <?php elseif ($item['status'] === 'checked_in'): ?>
-                    <button class="button" type="submit" name="stage" value="check_out" disabled>Proses check-out</button>
+                    <button class="button" type="submit" name="stage" value="check_out">Proses check-out</button>
                 <?php endif; ?>
-                <button class="button outline" type="submit" disabled>Simpan checklist</button><a class="button outline" href="<?= $back ?>">Kembali</a>
+                <button class="button outline" type="submit">Simpan checklist</button><a class="button outline" href="<?= $back ?>">Kembali</a>
             </div>
         </form>
     <?php elseif ($isReview):

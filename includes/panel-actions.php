@@ -95,8 +95,9 @@ function panel_handle_post(array $authUser): void
             $message = panel_articles($authUser, $form, $id);
         } elseif ($tab === 'users') {
             $message = panel_users($authUser, $form, $id);
+        } elseif ($tab === 'stays') {
+            $message = panel_stays($authUser, $form, $id);
         } else {
-
             throw new RuntimeException('Fitur ini belum tersedia.');
         }
         flash_set('success', $message);
@@ -106,9 +107,14 @@ function panel_handle_post(array $authUser): void
             $target = panel_url($tab, $role, array_filter(['form' => $form, 'id' => $id])) . '#form-panel';
         }
     } catch (PDOException $e) {
-        $text = $e->getCode() === '23000'
-            ? 'Data tidak dapat diproses: nama sudah dipakai atau data masih digunakan.'
-            : 'Terjadi kesalahan pada database.';
+        if ($e->getCode() === '23000') {
+            $text = 'Data tidak dapat diproses: nama sudah dipakai atau data masih digunakan.';
+        } elseif ($e->getCode() === '45000') {
+            // Pesan dari stored procedure (aturan bisnis), aman ditampilkan.
+            $text = (string) ($e->errorInfo[2] ?? 'Aksi tidak dapat diproses.');
+        } else {
+            $text = 'Terjadi kesalahan pada database.';
+        }
         flash_set('error', $text);
     }
 
