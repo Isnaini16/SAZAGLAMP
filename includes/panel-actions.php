@@ -257,9 +257,6 @@ function panel_rooms(array $authUser, string $form, int $id): string
  */
 function panel_articles(array $authUser, string $form, int $id): string
 {
-    if ($authUser['role'] !== 'admin') {
-        throw new RuntimeException('Hanya admin yang dapat mengelola artikel.');
-    }
     $pdo = db();
 
     if ($form === 'delete') {
