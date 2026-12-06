@@ -472,9 +472,9 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `branch_id`, `name`, `email`, `password`, `phone`, `address`, `role`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, NULL, 'Admin Demo', 'admin@demo.test', '$2y$12$AXHc05795bf9.maP7HLKTu/8YzVCrvadL5X5BBnSMdLVfuYhWwt8C', NULL, NULL, 'admin', 1, '2026-11-27 02:23:05', '2026-11-27 02:23:05'),
-(2, 1, 'Staff Demo Highland', 'staff@demo.test', '$2y$12$uKQiaGFVLG.dHa5g9R4BoeTBQj7YRi7i/ko2ML/KgP8HFYEXLXw9G', NULL, NULL, 'staff', 1, '2026-11-27 02:23:05', '2026-11-27 02:23:05'),
-(3, NULL, 'User Demo', 'user@demo.test', '$2y$12$LP5Q0BU0U4SOcROaOcI5rewmyx.4bUjH.To4iWncK5CdgVrNuVMUa', NULL, NULL, 'user', 1, '2026-11-27 02:23:05', '2026-11-27 02:23:05');
+(1, NULL, 'Admin Demo', 'admin@demo.test', '$2y$12$C3S06veZn5UDs4eSdh7tTODF/tgG6d28GKFKDd.06tbawoLkWMWfq', NULL, NULL, 'admin', 1, '2026-11-27 02:23:05', '2026-11-27 02:23:05'),
+(2, 1, 'Staff Demo Highland', 'staff@demo.test', '$2y$12$.UbtPkL2tbPXcJZffmRcTuVLJcaS19.imRLznFKxbKKJvYczq8h9W', NULL, NULL, 'staff', 1, '2026-11-27 02:23:05', '2026-11-27 02:23:05'),
+(3, NULL, 'User Demo', 'user@demo.test', '$2y$12$hzRtNCYGXrzjnIO66qIKbeSb0jcyxMo66yBsx.5x108iSfEGhRQ2C', NULL, NULL, 'user', 1, '2026-11-27 02:23:05', '2026-11-27 02:23:05');
 
 --
 -- Indexes for dumped tables
