@@ -16,7 +16,7 @@ $panelView = $panelViews[$tab] ?? 'operations.php';
         <nav class="ops-nav" aria-label="Panel pengelola">
             <?php foreach ($tabs as $key => [$label, $icon]): ?><a href="<?= e(panel_url($key, $role)) ?>" <?= $tab === $key ? 'aria-current="page"' : '' ?>><span aria-hidden="true"><?= e($icon) ?></span><?= e($label) ?></a><?php endforeach; ?>
         </nav>
-                <div class="ops-exit"><a href="<?= e(url()) ?>">← Ke situs publik</a><a href="<?= e(url('home', ['action' => 'logout'])) ?>">Keluar</a></div>
+                <div class="ops-exit"><a href="<?= e(url()) ?>">← Ke situs publik</a><form method="post" action="proses/logout.php" style="margin: 0;"><input type="hidden" name="csrf_token" value="<?= e($_SESSION['logout_token']) ?>"><button type="submit">Keluar</button></form></div>
     </aside>
     <div class="ops-main">
         <header class="ops-header"><span>SAZAGLAMP <span aria-hidden="true">/</span> <?= e(ucfirst($role)) ?></span></header>
