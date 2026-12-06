@@ -31,10 +31,38 @@ function render_header(string $page, string $title): void
                 <a href="<?= e(url($item)) ?>" <?= $active ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
             <?php endforeach; ?>
         </nav>
+
         <div class="top-actions">
             <a class="link-dark" href="<?= e(url('track')) ?>">Cek Booking</a>
-            <a class="button small" href="<?= e(url('login')) ?>">Masuk <span aria-hidden="true">→</span></a>
+
+            <?php if (!empty($_SESSION['user_id'])): ?>
+
+                <?php if ($_SESSION['role'] === 'user'): ?>
+
+                    <a class="button small" href="<?= e(url('account')) ?>">
+                        Akun Saya
+                    </a>
+
+                <?php else: ?>
+
+                    <a class="button small" href="<?= e(url('panel', ['role' => $_SESSION['role'], 'tab' => 'dashboard'])) ?>">
+                        Panel Pengelola
+                    </a>
+
+                <?php endif; ?>
+
+                <form method="post" action="proses/logout.php" style="margin: 0;">
+                    <input type="hidden" name="csrf_token" value="<?= e($_SESSION['logout_token']) ?>">
+                    <button type="submit" class="button small outline">Keluar</button>
+                </form>
+
+            <?php else: ?>
+
+                <a class="button small" href="<?= e(url('login')) ?>">Masuk <span aria-hidden="true">→</span></a>
+
+            <?php endif; ?>
         </div>
+
     </div>
 </header>
 <?php endif; ?>

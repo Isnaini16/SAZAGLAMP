@@ -7,10 +7,12 @@ declare(strict_types=1);
 function auth_start(): void
 {
     if (session_status() === PHP_SESSION_NONE) {
+        session_name('SAZAGLAMPSESSID');
         session_set_cookie_params([
             'lifetime' => 0,
             'path'     => '/',
             'httponly' => true,
+            'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
             'samesite' => 'Lax',
         ]);
         session_start();
@@ -33,6 +35,18 @@ function auth_login(array $user): void
 {
     auth_start();
     session_regenerate_id(true); // cegah session fixation
+    $_SESSION = [];
+    auth_sync_identity($user);
+    $_SESSION['logout_token'] = bin2hex(random_bytes(32));
+}
+
+
+/**
+ * Satu identitas login untuk panel Salsa dan backend user Zahra.
+ * Dipanggil hanya dengan data akun yang telah diverifikasi dari database.
+ */
+function auth_sync_identity(array $user): void
+{
     $_SESSION['auth_user'] = [
         'id'        => (int) $user['id'],
         'name'      => $user['name'],
@@ -40,6 +54,11 @@ function auth_login(array $user): void
         'role'      => $user['role'],
         'branch_id' => $user['branch_id'] !== null ? (int) $user['branch_id'] : null,
     ];
+    $_SESSION['user_id'] = $_SESSION['auth_user']['id'];
+    $_SESSION['user_name'] = $user['name'];
+    $_SESSION['user_email'] = $user['email'];
+    $_SESSION['role'] = $user['role'];
+    $_SESSION['branch_id'] = $_SESSION['auth_user']['branch_id'];
 }
 
 /**
