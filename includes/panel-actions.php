@@ -164,10 +164,6 @@ function panel_rooms(array $authUser, string $form, int $id): string
     $pdo = db();
     $isAdmin = $authUser['role'] === 'admin';
 
-    if (!$isAdmin && $form !== 'edit') {
-        throw new RuntimeException('Hanya admin yang dapat menambah atau menghapus tipe kamar.');
-    }
-
     // Untuk ubah/hapus: pastikan kamar ada dan staff hanya menyentuh cabangnya.
     if ($form === 'edit' || $form === 'delete') {
         $stmt = $pdo->prepare('SELECT branch_id FROM room_types WHERE id = :id');
