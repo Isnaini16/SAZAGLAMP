@@ -97,6 +97,8 @@ function panel_handle_post(array $authUser): void
             $message = panel_users($authUser, $form, $id);
         } elseif ($tab === 'stays') {
             $message = panel_stays($authUser, $form, $id);
+        } elseif ($tab === 'cancellations') {
+            $message = panel_cancellations($authUser, $form, $id);
         } else {
             throw new RuntimeException('Fitur ini belum tersedia.');
         }
