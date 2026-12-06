@@ -9,16 +9,18 @@ if (PHP_SAPI !== 'cli') {
 
 require __DIR__ . '/../includes/db.php';
 
-// Password demo untuk pengembangan lokal saja.
-const DEMO_PASSWORD = 'Sazaglamp123';
-
-$emails = ['admin@demo.test', 'staff@demo.test', 'user@demo.test'];
-$hash = password_hash(DEMO_PASSWORD, PASSWORD_BCRYPT, ['cost' => 12]);
+// Akun demo sesuai ketentuan tugas (khusus pengembangan dan penilaian).
+$accounts = [
+    'admin@demo.test' => 'Admin#2026',
+    'staff@demo.test' => 'Staff#2026',
+    'user@demo.test'  => 'User#2026',
+];
 
 $stmt = db()->prepare('UPDATE users SET password = :hash WHERE email = :email');
-foreach ($emails as $email) {
+foreach ($accounts as $email => $password) {
+    $hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
     $stmt->execute(['hash' => $hash, 'email' => $email]);
     echo $email . ' -> ' . $stmt->rowCount() . " baris diperbarui\n";
 }
 
-echo "Selesai. Password demo: " . DEMO_PASSWORD . "\n";
+echo "Selesai.\n";
