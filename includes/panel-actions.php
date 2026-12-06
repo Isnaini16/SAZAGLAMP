@@ -478,3 +478,39 @@ function panel_users(array $authUser, string $form, int $id): string
     panel_log($authUser, 'update', 'users', $id, $f['email'] . ' (' . $f['role'] . ')');
     return 'Akun diperbarui.';
 }
+
+/**
+ * Daftar item checklist serah terima. Namanya harus sama dengan yang dibuat sp_check_in.
+ */
+function panel_checklist_items(): array
+{
+    return [
+        'check_in'  => ['Kebersihan kamar', 'Kondisi fasilitas', 'Penyerahan kunci'],
+        'check_out' => ['Pengembalian kunci', 'Pemeriksaan kamar'],
+    ];
+}
+
+/**
+ * Simpan centang checklist dari form untuk satu catatan menginap.
+ */
+function panel_save_checklist(PDO $pdo, array $authUser, int $stayId): void
+{
+    $stmt = $pdo->prepare(
+        'UPDATE stay_checklists
+         SET is_checked = :is_checked, checked_by = :checked_by, checked_at = :checked_at
+         WHERE stay_id = :stay_id AND stage = :stage AND item_name = :item_name'
+    );
+    foreach (panel_checklist_items() as $stage => $names) {
+        foreach ($names as $index => $itemName) {
+            $checked = isset($_POST[$stage . '_' . $index]);
+            $stmt->execute([
+                'is_checked' => $checked ? 1 : 0,
+                'checked_by' => $checked ? $authUser['id'] : null,
+                'checked_at' => $checked ? date('Y-m-d H:i:s') : null,
+                'stay_id'    => $stayId,
+                'stage'      => $stage,
+                'item_name'  => $itemName,
+            ]);
+        }
+    }
+}
