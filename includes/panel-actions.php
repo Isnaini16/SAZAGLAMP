@@ -338,3 +338,69 @@ function panel_articles(array $authUser, string $form, int $id): string
     panel_log($authUser, 'update', 'articles', $id, $title);
     return 'Artikel diperbarui.';
 }
+
+/**
+ * Validasi seluruh input form akun. Mengembalikan data siap simpan.
+ * Password hanya di-hash jika diisi (wajib saat tambah akun).
+ */
+function panel_user_fields(string $form, int $id): array
+{
+    $pdo = db();
+
+    $name  = panel_text('name', 'Nama', 100);
+    $email = strtolower((string) panel_text('email', 'Email', 150));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        throw new RuntimeException('Format email tidak valid.');
+    }
+    $phone = panel_text('phone', 'Telepon', 20, false);
+    if ($phone !== null && !preg_match('/^[0-9+\-\s()]{6,20}$/', $phone)) {
+        throw new RuntimeException('Format nomor telepon tidak valid.');
+    }
+    $address  = panel_text('address', 'Alamat', 1000, false);
+    $role     = (string) ($_POST['role'] ?? '');
+    $isActive = panel_int('is_active', 'Status', 0, 1);
+    if (!in_array($role, ['admin', 'staff', 'user'], true)) {
+        throw new RuntimeException('Peran tidak valid.');
+    }
+
+    // Hanya staff yang terikat ke cabang.
+    $branchId = null;
+    if ($role === 'staff') {
+        $raw = (string) ($_POST['branch_id'] ?? '');
+        if (!preg_match('/^\d+$/', $raw)) {
+            throw new RuntimeException('Staff wajib dipilih cabangnya.');
+        }
+        $branchId = (int) $raw;
+        $check = $pdo->prepare('SELECT 1 FROM branches WHERE id = :id');
+        $check->execute(['id' => $branchId]);
+        if (!$check->fetchColumn()) {
+            throw new RuntimeException('Cabang tidak ditemukan.');
+        }
+    }
+
+    $password = (string) ($_POST['password'] ?? '');
+    $hash = null;
+    if ($form === 'add' || $password !== '') {
+        if (strlen($password) < 8 || strlen($password) > 72) {
+            throw new RuntimeException('Password harus 8 sampai 72 karakter.');
+        }
+        $hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
+    }
+
+    $check = $pdo->prepare('SELECT 1 FROM users WHERE email = :email AND id <> :id');
+    $check->execute(['email' => $email, 'id' => $id]);
+    if ($check->fetchColumn()) {
+        throw new RuntimeException('Email sudah dipakai akun lain.');
+    }
+
+    return [
+        'name'      => $name,
+        'email'     => $email,
+        'phone'     => $phone,
+        'address'   => $address,
+        'role'      => $role,
+        'branch_id' => $branchId,
+        'is_active' => $isActive,
+        'password'  => $hash,
+    ];
+}
