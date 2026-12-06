@@ -93,6 +93,8 @@ function panel_handle_post(array $authUser): void
             $message = panel_rooms($authUser, $form, $id);
         } elseif ($tab === 'articles') {
             $message = panel_articles($authUser, $form, $id);
+        } elseif ($tab === 'users') {
+            $message = panel_users($authUser, $form, $id);
         } else {
 
             throw new RuntimeException('Fitur ini belum tersedia.');
