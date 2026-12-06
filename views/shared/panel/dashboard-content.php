@@ -1,9 +1,13 @@
 <?php
+$checkinsToday = count(array_filter($bookings, function ($booking) use ($today) {
+    return $booking['check_in'] === $today
+        && in_array($booking['status'], ['confirmed', 'checked_in', 'completed'], true);
+}));
 $paid = array_filter($data['payments'], function ($payment) use ($bookingIds) {
     return $payment['status'] === 'paid' && in_array($payment['booking_id'], $bookingIds, true);
 });
 $metrics = [
-    ['Check-in hari ini', 0, 'Reservasi aktif'],
+    ['Check-in hari ini', $checkinsToday, 'Reservasi terjadwal hari ini'],
     ['Pembatalan menunggu', count(array_filter($requests, function ($item) { return $item['status'] === 'pending'; })), 'Pengajuan belum ditinjau'],
     ['Pendapatan', rupiah(array_sum(array_column($paid, 'amount'))), 'Total pembayaran tercatat'],
 ];
