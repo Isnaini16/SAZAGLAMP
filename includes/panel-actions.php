@@ -598,3 +598,63 @@ function panel_stays(array $authUser, string $form, int $id): string
     $call->closeCursor();
     return 'Check-out berhasil diproses.';
 }
+
+/**
+ * Tinjau pengajuan pembatalan (setuju/tolak) dan catat refund.
+ * $id adalah ID pengajuan (cancellation_requests).
+ * Perhitungan refund dilakukan oleh stored procedure sp_review_cancellation.
+ */
+function panel_cancellations(array $authUser, string $form, int $id): string
+{
+    if ($form !== 'review' && $form !== 'refund') {
+        throw new RuntimeException('Aksi tidak dikenali.');
+    }
+
+    $pdo = db();
+    $stmt = $pdo->prepare(
+        'SELECT c.status, c.refund_status, r.branch_id
+         FROM cancellation_requests c
+         JOIN bookings b ON b.id = c.booking_id
+         JOIN room_types r ON r.id = b.room_type_id
+         WHERE c.id = :id'
+    );
+    $stmt->execute(['id' => $id]);
+    $request = $stmt->fetch();
+    if (!$request) {
+        throw new RuntimeException('Pengajuan tidak ditemukan.');
+    }
+    if ($authUser['role'] !== 'admin' && (int) $request['branch_id'] !== (int) $authUser['branch_id']) {
+        throw new RuntimeException('Pengajuan ini bukan milik cabang Anda.');
+    }
+
+    if ($form === 'review') {
+        if ($request['status'] !== 'pending') {
+            throw new RuntimeException('Pengajuan ini sudah diproses.');
+        }
+        $decision = (string) ($_POST['decision'] ?? '');
+        if (!in_array($decision, ['approved', 'rejected'], true)) {
+            throw new RuntimeException('Keputusan tidak valid.');
+        }
+        // Penolakan wajib disertai alasan.
+        $notes = panel_text('staff_notes', 'Catatan staff', 1000, $decision === 'rejected');
+
+        $call = $pdo->prepare('CALL sp_review_cancellation(:request, :actor, :approve, :notes)');
+        $call->execute([
+            'request' => $id,
+            'actor'   => $authUser['id'],
+            'approve' => $decision === 'approved' ? 1 : 0,
+            'notes'   => $notes,
+        ]);
+        $call->closeCursor();
+        return $decision === 'approved' ? 'Pembatalan disetujui.' : 'Pembatalan ditolak.';
+    }
+
+    if ($request['status'] !== 'approved' || $request['refund_status'] !== 'pending') {
+        throw new RuntimeException('Tidak ada refund yang menunggu untuk pengajuan ini.');
+    }
+    $notes = panel_text('refund_notes', 'Catatan refund', 1000);
+    $call = $pdo->prepare('CALL sp_complete_dummy_refund(:request, :actor, :notes)');
+    $call->execute(['request' => $id, 'actor' => $authUser['id'], 'notes' => $notes]);
+    $call->closeCursor();
+    return 'Refund ditandai selesai.';
+}
