@@ -30,6 +30,12 @@ if ($page === 'panel') {
     $authUser = require_role(['admin', 'staff']);
 }
 
+// Semua aksi POST di panel (tambah, ubah, hapus) diproses sebelum ada output HTML.
+if ($page === 'panel' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    require __DIR__ . '/includes/panel-actions.php';
+    panel_handle_post($authUser);
+}
+
 require __DIR__ . '/includes/layout.php';
 
 render_header($page, $pageTitle);

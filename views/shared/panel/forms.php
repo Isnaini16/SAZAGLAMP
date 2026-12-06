@@ -42,6 +42,7 @@ $back = e(panel_url($tab, $role));
         ?>
         <h2 id="form-title"><?= $action === 'add' ? 'Tambah' : 'Edit' ?> <?= e($recordNames[$tab]) ?></h2>
         <form method="post" class="stack">
+            <?= csrf_field() ?>
             <?php if ($item): ?><input type="hidden" name="id" value="<?= e($item['id']) ?>"><?php endif; ?>
             <div class="form-grid">
                 <?php foreach ($fields[$tab] as $name => $field):
@@ -61,14 +62,15 @@ $back = e(panel_url($tab, $role));
                     </label>
                 <?php endforeach; ?>
             </div>
-            <div class="actions"><button class="button" type="submit" disabled>Simpan perubahan</button><a class="button outline" href="<?= $back ?>">Kembali</a></div>
+            <div class="actions"><button class="button" type="submit">Simpan perubahan</button><a class="button outline" href="<?= $back ?>">Kembali</a></div>
         </form>
     <?php elseif ($isDelete): ?>
         <h2 id="form-title">Konfirmasi hapus</h2>
         <p><?= e($item['name'] ?? $item['title']) ?></p>
         <form method="post" class="actions">
+            <?= csrf_field() ?>
             <input type="hidden" name="id" value="<?= e($item['id']) ?>">
-            <button class="button" type="submit" disabled>Hapus</button><a class="button outline" href="<?= $back ?>">Batal</a>
+            <button class="button" type="submit">Hapus</button><a class="button outline" href="<?= $back ?>">Batal</a>
         </form>
     <?php elseif ($isDetail):
         $payment = find_by($data['payments'], 'booking_id', (string) $item['id']);
