@@ -404,3 +404,75 @@ function panel_user_fields(string $form, int $id): array
         'password'  => $hash,
     ];
 }
+
+/**
+ * Tambah, ubah, hapus akun. Hanya admin.
+ */
+function panel_users(array $authUser, string $form, int $id): string
+{
+    if ($authUser['role'] !== 'admin') {
+        throw new RuntimeException('Hanya admin yang dapat mengelola akun.');
+    }
+    $pdo = db();
+    $isSelf = $id === (int) $authUser['id'];
+
+    if ($form === 'delete') {
+        if ($isSelf) {
+            throw new RuntimeException('Anda tidak dapat menghapus akun Anda sendiri.');
+        }
+        try {
+            $stmt = $pdo->prepare('DELETE FROM users WHERE id = :id');
+            $stmt->execute(['id' => $id]);
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000') {
+                throw new RuntimeException('Akun ini sudah memiliki riwayat dan tidak dapat dihapus. Nonaktifkan saja.');
+            }
+            throw $e;
+        }
+        if ($stmt->rowCount() !== 1) {
+            throw new RuntimeException('Akun tidak ditemukan.');
+        }
+        panel_log($authUser, 'delete', 'users', $id, null);
+        return 'Akun dihapus.';
+    }
+
+    if ($form !== 'add' && $form !== 'edit') {
+        throw new RuntimeException('Aksi tidak dikenali.');
+    }
+
+    $f = panel_user_fields($form, $id);
+
+    if ($form === 'add') {
+        $stmt = $pdo->prepare(
+            'INSERT INTO users (branch_id, name, email, password, phone, address, role, is_active)
+             VALUES (:branch_id, :name, :email, :password, :phone, :address, :role, :is_active)'
+        );
+        $stmt->execute($f);
+        panel_log($authUser, 'create', 'users', (int) $pdo->lastInsertId(), $f['email'] . ' (' . $f['role'] . ')');
+        return 'Akun ditambahkan.';
+    }
+
+    $check = $pdo->prepare('SELECT 1 FROM users WHERE id = :id');
+    $check->execute(['id' => $id]);
+    if (!$check->fetchColumn()) {
+        throw new RuntimeException('Akun tidak ditemukan.');
+    }
+    if ($isSelf && ($f['role'] !== 'admin' || $f['is_active'] !== 1)) {
+        throw new RuntimeException('Anda tidak dapat menurunkan peran atau menonaktifkan akun Anda sendiri.');
+    }
+
+    $sql = 'UPDATE users SET branch_id = :branch_id, name = :name, email = :email, phone = :phone,
+            address = :address, role = :role, is_active = :is_active';
+    if ($f['password'] !== null) {
+        $sql .= ', password = :password';
+    } else {
+        unset($f['password']);
+    }
+    $sql .= ' WHERE id = :id';
+    $f['id'] = $id;
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($f);
+    panel_log($authUser, 'update', 'users', $id, $f['email'] . ' (' . $f['role'] . ')');
+    return 'Akun diperbarui.';
+}
