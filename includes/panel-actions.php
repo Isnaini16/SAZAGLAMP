@@ -142,3 +142,99 @@ function panel_int(string $key, string $label, int $min, ?int $max = null): int
     }
     return $value;
 }
+
+/**
+ * Tambah, ubah, hapus tipe kamar. Staff hanya boleh mengubah kamar cabangnya.
+ */
+function panel_rooms(array $authUser, string $form, int $id): string
+{
+    $pdo = db();
+    $isAdmin = $authUser['role'] === 'admin';
+
+    if (!$isAdmin && $form !== 'edit') {
+        throw new RuntimeException('Hanya admin yang dapat menambah atau menghapus tipe kamar.');
+    }
+
+    // Untuk ubah/hapus: pastikan kamar ada dan staff hanya menyentuh cabangnya.
+    if ($form === 'edit' || $form === 'delete') {
+        $stmt = $pdo->prepare('SELECT branch_id FROM room_types WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+        $room = $stmt->fetch();
+        if (!$room) {
+            throw new RuntimeException('Tipe kamar tidak ditemukan.');
+        }
+        if (!$isAdmin && (int) $room['branch_id'] !== (int) $authUser['branch_id']) {
+            throw new RuntimeException('Anda hanya dapat mengelola kamar di cabang Anda.');
+        }
+    }
+
+    if ($form === 'delete') {
+        $stmt = $pdo->prepare('DELETE FROM room_types WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+        panel_log($authUser, 'delete', 'room_types', $id, null);
+        return 'Tipe kamar dihapus.';
+    }
+
+    if ($form !== 'add' && $form !== 'edit') {
+        throw new RuntimeException('Aksi tidak dikenali.');
+    }
+
+    $name        = panel_text('name', 'Nama kamar', 100);
+    $branchId    = $isAdmin ? panel_int('branch_id', 'Cabang', 1) : (int) $authUser['branch_id'];
+    $categoryId  = panel_int('category_id', 'Kategori', 1);
+    $capacity    = panel_int('capacity', 'Kapasitas', 1, 50);
+    $stock       = panel_int('total_stock', 'Stok total', 0, 1000);
+    $price       = panel_int('price_per_night', 'Tarif per malam', 0, 999999999);
+    $isActive    = panel_int('is_active', 'Status', 0, 1);
+    $facilities  = panel_text('facilities', 'Fasilitas', 1000, false);
+    $description = panel_text('description', 'Deskripsi', 2000, false);
+    $cover       = panel_text('cover_image', 'Path gambar', 255, false);
+
+    if ($cover !== null && !preg_match('#^assets/img/[A-Za-z0-9._/-]+$#', $cover)) {
+        throw new RuntimeException('Path gambar harus diawali assets/img/.');
+    }
+
+    $check = $pdo->prepare('SELECT 1 FROM branches WHERE id = :id');
+    $check->execute(['id' => $branchId]);
+    if (!$check->fetchColumn()) {
+        throw new RuntimeException('Cabang tidak ditemukan.');
+    }
+    $check = $pdo->prepare('SELECT 1 FROM room_categories WHERE id = :id');
+    $check->execute(['id' => $categoryId]);
+    if (!$check->fetchColumn()) {
+        throw new RuntimeException('Kategori tidak ditemukan.');
+    }
+
+    $params = [
+        'branch_id'       => $branchId,
+        'category_id'     => $categoryId,
+        'name'            => $name,
+        'description'     => $description,
+        'capacity'        => $capacity,
+        'total_stock'     => $stock,
+        'price_per_night' => $price,
+        'facilities'      => $facilities,
+        'cover_image'     => $cover,
+        'is_active'       => $isActive,
+    ];
+
+    if ($form === 'add') {
+        $stmt = $pdo->prepare(
+            'INSERT INTO room_types (branch_id, category_id, name, description, capacity, total_stock, price_per_night, facilities, cover_image, is_active)
+             VALUES (:branch_id, :category_id, :name, :description, :capacity, :total_stock, :price_per_night, :facilities, :cover_image, :is_active)'
+        );
+        $stmt->execute($params);
+        panel_log($authUser, 'create', 'room_types', (int) $pdo->lastInsertId(), $name);
+        return 'Tipe kamar ditambahkan.';
+    }
+
+    $params['id'] = $id;
+    $stmt = $pdo->prepare(
+        'UPDATE room_types SET branch_id = :branch_id, category_id = :category_id, name = :name, description = :description,
+         capacity = :capacity, total_stock = :total_stock, price_per_night = :price_per_night, facilities = :facilities,
+         cover_image = :cover_image, is_active = :is_active WHERE id = :id'
+    );
+    $stmt->execute($params);
+    panel_log($authUser, 'update', 'room_types', $id, $name);
+    return 'Tipe kamar diperbarui.';
+}
