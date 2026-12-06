@@ -241,3 +241,98 @@ function panel_rooms(array $authUser, string $form, int $id): string
     panel_log($authUser, 'update', 'room_types', $id, $name);
     return 'Tipe kamar diperbarui.';
 }
+
+/**
+ * Tambah, ubah, hapus artikel. Hanya admin.
+ */
+function panel_articles(array $authUser, string $form, int $id): string
+{
+    if ($authUser['role'] !== 'admin') {
+        throw new RuntimeException('Hanya admin yang dapat mengelola artikel.');
+    }
+    $pdo = db();
+
+    if ($form === 'delete') {
+        $stmt = $pdo->prepare('DELETE FROM articles WHERE id = :id');
+        $stmt->execute(['id' => $id]);
+        if ($stmt->rowCount() !== 1) {
+            throw new RuntimeException('Artikel tidak ditemukan.');
+        }
+        panel_log($authUser, 'delete', 'articles', $id, null);
+        return 'Artikel dihapus.';
+    }
+
+    if ($form !== 'add' && $form !== 'edit') {
+        throw new RuntimeException('Aksi tidak dikenali.');
+    }
+
+    $title   = panel_text('title', 'Judul', 200);
+    $slug    = panel_text('slug', 'Slug', 220);
+    $excerpt = panel_text('excerpt', 'Ringkasan', 500, false);
+    $content = panel_text('content', 'Isi artikel', 50000);
+    $cover   = panel_text('cover_image', 'Path gambar', 255, false);
+    $status  = (string) ($_POST['status'] ?? '');
+
+    if (!in_array($status, ['draft', 'published'], true)) {
+        throw new RuntimeException('Status artikel tidak valid.');
+    }
+    if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
+        throw new RuntimeException('Slug hanya boleh huruf kecil, angka, dan tanda hubung.');
+    }
+    if ($cover !== null && !preg_match('#^assets/img/[A-Za-z0-9._/-]+$#', $cover)) {
+        throw new RuntimeException('Path gambar harus diawali assets/img/.');
+    }
+
+    $check = $pdo->prepare('SELECT 1 FROM articles WHERE slug = :slug AND id <> :id');
+    $check->execute(['slug' => $slug, 'id' => $id]);
+    if ($check->fetchColumn()) {
+        throw new RuntimeException('Slug sudah dipakai artikel lain.');
+    }
+
+    if ($form === 'add') {
+        $stmt = $pdo->prepare(
+            'INSERT INTO articles (author_id, title, slug, excerpt, content, cover_image, status, published_at)
+             VALUES (:author_id, :title, :slug, :excerpt, :content, :cover_image, :status, :published_at)'
+        );
+        $stmt->execute([
+            'author_id'    => $authUser['id'],
+            'title'        => $title,
+            'slug'         => $slug,
+            'excerpt'      => $excerpt,
+            'content'      => $content,
+            'cover_image'  => $cover,
+            'status'       => $status,
+            'published_at' => $status === 'published' ? date('Y-m-d H:i:s') : null,
+        ]);
+        panel_log($authUser, 'create', 'articles', (int) $pdo->lastInsertId(), $title);
+        return 'Artikel ditambahkan.';
+    }
+
+    $stmt = $pdo->prepare('SELECT published_at FROM articles WHERE id = :id');
+    $stmt->execute(['id' => $id]);
+    $existing = $stmt->fetch();
+    if (!$existing) {
+        throw new RuntimeException('Artikel tidak ditemukan.');
+    }
+    // Tanggal terbit dipertahankan kalau sudah pernah terbit.
+    $publishedAt = $status === 'published'
+        ? ($existing['published_at'] ?: date('Y-m-d H:i:s'))
+        : null;
+
+    $stmt = $pdo->prepare(
+        'UPDATE articles SET title = :title, slug = :slug, excerpt = :excerpt, content = :content,
+         cover_image = :cover_image, status = :status, published_at = :published_at WHERE id = :id'
+    );
+    $stmt->execute([
+        'title'        => $title,
+        'slug'         => $slug,
+        'excerpt'      => $excerpt,
+        'content'      => $content,
+        'cover_image'  => $cover,
+        'status'       => $status,
+        'published_at' => $publishedAt,
+        'id'           => $id,
+    ]);
+    panel_log($authUser, 'update', 'articles', $id, $title);
+    return 'Artikel diperbarui.';
+}
