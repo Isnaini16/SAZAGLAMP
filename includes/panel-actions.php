@@ -108,3 +108,37 @@ function panel_handle_post(array $authUser): void
     header('Location: ' . $target);
     exit;
 }
+
+/**
+ * Ambil teks dari form, rapikan, dan validasi panjangnya.
+ */
+function panel_text(string $key, string $label, int $max, bool $required = true): ?string
+{
+    $value = trim((string) ($_POST[$key] ?? ''));
+    if ($value === '') {
+        if ($required) {
+            throw new RuntimeException($label . ' wajib diisi.');
+        }
+        return null;
+    }
+    if (mb_strlen($value) > $max) {
+        throw new RuntimeException($label . ' maksimal ' . $max . ' karakter.');
+    }
+    return $value;
+}
+
+/**
+ * Ambil angka bulat dari form dengan batas minimum dan maksimum.
+ */
+function panel_int(string $key, string $label, int $min, ?int $max = null): int
+{
+    $raw = $_POST[$key] ?? '';
+    if (!is_string($raw) || !preg_match('/^\d+$/', $raw)) {
+        throw new RuntimeException($label . ' harus berupa angka bulat.');
+    }
+    $value = (int) $raw;
+    if ($value < $min || ($max !== null && $value > $max)) {
+        throw new RuntimeException($label . ' harus bernilai ' . $min . ($max !== null ? ' sampai ' . $max : ' atau lebih') . '.');
+    }
+    return $value;
+}
