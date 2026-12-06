@@ -35,9 +35,9 @@ PHP native, MySQL/MariaDB (database `db_sazaglamp`), PDO untuk panel admin/staff
 | Melihat transaksi | Semua cabang | Cabang sendiri |
 | Check-in dan check-out dengan checklist | Ya | Cabang sendiri |
 | Tinjau pembatalan dan catat refund | Ya | Cabang sendiri |
-| Kelola tipe kamar | Tambah, ubah, hapus | Ubah kamar cabang sendiri |
-| Kelola kategori kamar | Ya | Tidak |
-| Kelola artikel | Ya | Tidak |
+| Kelola tipe kamar | Tambah, ubah, hapus | Tambah, ubah, hapus (cabang sendiri) |
+| Kelola kategori kamar | Ya | Ya |
+| Kelola artikel | Ya | Ya |
 | Kelola akun pengguna | Ya | Tidak |
 | Log aktivitas | Ya | Tidak |
 
