@@ -5,10 +5,9 @@ date_default_timezone_set('Asia/Jakarta');
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/db.php';
-require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/csrf.php';
 require_once __DIR__ . '/flash.php';
+
 $data = require __DIR__ . '/content.php';
 $today = date('Y-m-d');
 
@@ -109,6 +108,49 @@ function available_date(string $value, string $fallback): string
 }
 
 $page = query('page', 'home');
+
+// ==========================================
+// INTEGRASI BACKEND KATALOG - ZAHRA
+// ==========================================
+
+// Halaman publik yang menggunakan katalog database
+$catalogPages = [
+    'home',
+    'destinations',
+    'branch',
+    'room',
+    'articles',
+    'article',
+    'guide',
+    'booking'
+];
+
+if (in_array($page, $catalogPages, true)) {
+
+    require_once __DIR__ . '/koneksi.php';
+    require_once __DIR__ . '/catalog.php';
+
+    try {
+
+        // Mengambil data katalog dari MySQL
+        $catalog = load_catalog($koneksi);
+
+        // Mengganti data dummy katalog dengan data database
+        $data = array_replace($data, $catalog);
+
+    } catch (mysqli_sql_exception $e) {
+
+        error_log($e->getMessage());
+
+        http_response_code(503);
+        exit("Data katalog gagal dimuat. Silakan coba kembali.");
+    }
+}
+
+// ==========================================
+// AKHIR INTEGRASI BACKEND KATALOG
+// ==========================================
+
 $branch = find_by($data['branches'], 'slug', query('branch'));
 $room = find_by($data['room_types'], 'id', query('room'));
 $article = find_by($data['articles'], 'slug', query('article'));
