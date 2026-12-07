@@ -79,6 +79,30 @@ $back = e(panel_url($tab, $role));
         <div><?php status_badge($item['status']); ?></div>
         <?php booking_details($item, $data['room_types']); ?>
         <?php if ($payment): ?><p>Pembayaran <?php status_badge($payment['status']); ?></p><?php endif; ?>
+        <?php
+        $cancel = null;
+        foreach (array_reverse($requests) as $candidate) {
+            if ($candidate['booking_id'] === $item['id']) {
+                $cancel = $candidate;
+                break;
+            }
+        }
+        ?>
+        <?php if ($cancel): ?>
+            <h3>Pengajuan pembatalan</h3>
+            <p>Status pengajuan <?php status_badge($cancel['status']); ?></p>
+            <?php if ($cancel['status'] === 'pending'): ?>
+                <?php panel_review_form($cancel, $item, $data, $role, panel_url($tab, $role)); ?>
+            <?php else: ?>
+                <p><b>Alasan tamu:</b> <?= e($cancel['reason']) ?></p>
+                <?php if ($cancel['staff_notes']): ?><p><b>Catatan staff:</b> <?= e($cancel['staff_notes']) ?></p><?php endif; ?>
+                <?php if ($cancel['status'] === 'approved'): ?>
+                    <p><b>Refund:</b> <?= e($cancel['refund_percentage']) ?>% · <?= e(rupiah($cancel['refund_amount'])) ?> <?php status_badge($cancel['refund_status']); ?></p>
+                    <?php if ($cancel['refund_notes']): ?><p><b>Catatan refund:</b> <?= e($cancel['refund_notes']) ?></p><?php endif; ?>
+                    <?php if ($cancel['refund_status'] === 'pending'): ?><p><?php panel_link('Catat refund', 'cancellations', $role, 'refund', (int) $cancel['id']); ?></p><?php endif; ?>
+                <?php endif; ?>
+            <?php endif; ?>
+        <?php endif; ?>
         <a class="button outline" href="<?= $back ?>">Kembali</a>
     <?php elseif ($isStay):
         $stay = find_by($data['stays'], 'booking_id', (string) $item['id']);
@@ -114,15 +138,9 @@ $back = e(panel_url($tab, $role));
     <?php elseif ($isReview):
         $booking = find_by($bookings, 'id', (string) $item['booking_id']);
         ?>
-        <h2 id="form-title">Tinjau pembatalan</h2>
+        <h2 id="form-title">Terima / tolak pembatalan</h2>
         <?php booking_details($booking, $data['room_types']); ?>
-        <p><?= e($item['reason']) ?></p>
-        <form method="post" class="stack">
-            <?= csrf_field() ?>
-            <input type="hidden" name="request_id" value="<?= e($item['id']) ?>">
-            <label>Catatan staff<textarea name="staff_notes" rows="3" maxlength="1000"></textarea></label>
-            <div class="actions"><button class="button" type="submit" name="decision" value="approved">Setujui</button><button class="button outline" type="submit" name="decision" value="rejected">Tolak</button><a class="button outline" href="<?= $back ?>">Kembali</a></div>
-        </form>
+        <?php panel_review_form($item, $booking, $data, $role, panel_url($tab, $role)); ?>
     <?php else: ?>
         <h2 id="form-title">Catat refund</h2>
         <p>Nominal <?= e(rupiah($item['refund_amount'])) ?></p>
