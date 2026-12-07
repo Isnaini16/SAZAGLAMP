@@ -63,3 +63,6 @@ $rows = [
     'activity' => array_reverse($data['activity_logs']),
 ];
 $recordNames = ['rooms' => 'tipe kamar', 'categories' => 'kategori', 'articles' => 'artikel', 'users' => 'akun'];
+
+// Periode ringkasan & statistik: rentang tanggal dari kalender (?from=&to=)
+$period = stats_range(query('from'), query('to'), query('period'));
