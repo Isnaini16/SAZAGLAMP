@@ -7,37 +7,20 @@ require_once __DIR__ . '/../../includes/koneksi.php';
 // INTEGRASI BACKEND STATISTIK - ZAHRA
 // ==========================================
 
-// Mengambil periode yang dipilih
-$period = query('period', date('Y-m'));
+// Mengambil rentang tanggal yang dipilih dari kalender (?from=&to=).
+// Parameter lama ?period=YYYY-MM masih diterima.
+$period = stats_range(query('from'), query('to'), query('period'));
 
-$month = DateTimeImmutable::createFromFormat('!Y-m', $period);
+// Batas awal dan akhir (akhir eksklusif) untuk query
+$periodStart = $period['start']->format('Y-m-d');
+$periodEnd = $period['end']->format('Y-m-d');
 
-// Validasi periode
-if (
-    !$month ||
-    $month->format('Y-m') !== $period ||
-    !preg_match('/^20[0-9]{2}-(0[1-9]|1[0-2])$/', $period)
-) {
-    $period = date('Y-m');
-    $month = new DateTimeImmutable($period . '-01');
-}
-
-// Menentukan awal dan akhir periode
-$periodStart = $month->format('Y-m-d');
-
-$periodEnd = $month
-    ->modify('first day of next month')
-    ->format('Y-m-d');
-
-$daysInMonth = (int) $month->format('t');
+// Jumlah hari dalam rentang (pengganti jumlah hari dalam sebulan)
+$daysInRange = $period['days'];
 
 // Menyiapkan data grafik reservasi
-$bookingCounts = [
-    '1–7' => 0,
-    '8–14' => 0,
-    '15–21' => 0,
-    '22–akhir' => 0
-];
+// Kelompok per 7 hari (rentang pendek) atau per bulan (rentang panjang)
+$bookingCounts = stats_buckets($period);
 
 // Menyiapkan data grafik pembatalan
 $cancelCounts = [
@@ -56,12 +39,12 @@ try {
     // ==========================================
 
     $sql = "SELECT
-                DAY(created_at) AS booking_day,
+                DATE(created_at) AS booking_date,
                 COUNT(*) AS total
             FROM bookings
             WHERE created_at >= ?
             AND created_at < ?
-            GROUP BY DAY(created_at)";
+            GROUP BY DATE(created_at)";
 
     $stmt = mysqli_prepare($koneksi, $sql);
 
@@ -78,25 +61,15 @@ try {
 
     while ($row = mysqli_fetch_assoc($result)) {
 
-        $day = (int) $row['booking_day'];
-        $total = (int) $row['total'];
+        $bookingDate = DateTimeImmutable::createFromFormat(
+            '!Y-m-d',
+            $row['booking_date']
+        );
 
-        if ($day <= 7) {
+        $key = stats_bucket_key($period, $bookingDate);
 
-            $bookingCounts['1–7'] += $total;
-
-        } elseif ($day <= 14) {
-
-            $bookingCounts['8–14'] += $total;
-
-        } elseif ($day <= 21) {
-
-            $bookingCounts['15–21'] += $total;
-
-        } else {
-
-            $bookingCounts['22–akhir'] += $total;
-
+        if (isset($bookingCounts[$key])) {
+            $bookingCounts[$key] += (int) $row['total'];
         }
     }
 
@@ -208,9 +181,9 @@ try {
 
     while ($row = mysqli_fetch_assoc($result)) {
 
-        // Menghitung kapasitas malam-unit dalam sebulan
+        // Menghitung kapasitas malam-unit dalam rentang tanggal
         $availableNights =
-            (int) $row['total_stock'] * $daysInMonth;
+            (int) $row['total_stock'] * $daysInRange;
 
         // Mengambil jumlah malam-unit yang dipesan
         $usedNights = (float) $row['used_nights'];
@@ -268,42 +241,10 @@ intro(
 
             <div>
                 <h2>Statistik reservasi</h2>
-                <p>Ringkasan pemesanan dan penggunaan kamar</p>
+                <p>Periode <?= e($period['label']) ?> · ringkasan pemesanan dan penggunaan kamar</p>
             </div>
 
-            <form
-                method="get"
-                action="index.php"
-                class="actions"
-                style="display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap;"
-            >
-
-                <input type="hidden" name="page" value="reports">
-
-                <label class="search-label" style="margin: 0;">
-                    Periode
-
-                    <input
-                        type="month"
-                        name="period"
-                        value="<?= e($period) ?>"
-                        min="2000-01"
-                        max="2099-12"
-                        style="height: 44px; box-sizing: border-box;"
-                        required
-                    >
-
-                </label>
-
-                <button
-                    class="button small outline"
-                    type="submit"
-                    style="height: 44px; margin: 0; box-sizing: border-box;"
-                >
-                    Tampilkan
-                </button>
-
-            </form>
+            <?php stats_range_form($period, ['page' => 'reports']); ?>
 
         </div>
 
