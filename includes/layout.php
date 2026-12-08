@@ -164,6 +164,26 @@ function journal_card(array $article): void
     <?php
 }
 
+/**
+ * Kartu jurnal untuk beranda: kartu pertama disorot, sisanya kalem.
+ */
+function journal_spot(array $article, bool $featured): void
+{
+    $link = url('article', ['article' => $article['slug']]);
+    $date = !empty($article['published_at']) ? display_date(substr((string) $article['published_at'], 0, 10)) : '';
+    ?>
+    <article class="js-card<?= $featured ? ' is-featured' : '' ?>">
+        <a class="js-image" href="<?= e($link) ?>" aria-label="Baca <?= e($article['title']) ?>"><img src="<?= e(journal_photo($article['id'])) ?>" alt="" loading="lazy"></a>
+        <div class="js-body">
+            <p class="js-meta"><?= $featured ? 'Artikel pilihan' : 'Jurnal' ?><?= $date !== '' ? ' · ' . e($date) : '' ?></p>
+            <h3><a href="<?= e($link) ?>"><?= e($article['title']) ?></a></h3>
+            <p class="js-excerpt"><?= e($article['excerpt']) ?></p>
+            <a class="js-link" href="<?= e($link) ?>">Baca artikel <span aria-hidden="true">→</span></a>
+        </div>
+    </article>
+    <?php
+}
+
 function status_badge(string $status): void
 {
     $labels = [

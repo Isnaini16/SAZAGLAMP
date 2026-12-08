@@ -89,5 +89,50 @@
 </section>
 <section class="wrap section">
     <div class="section-heading"><div><p class="eyebrow"><span></span> Jurnal SAZAGLAMP</p><h2>Sebelum berangkat.</h2></div><a class="button outline" href="<?= e(url('articles')) ?>">Buka jurnal <span aria-hidden="true">→</span></a></div>
-    <div class="cards"><?php foreach ($data['articles'] as $entry): journal_card($entry); endforeach; ?></div>
+    <div class="journal-spot"><?php foreach (array_values($data['articles']) as $index => $entry): journal_spot($entry, $index === 0); endforeach; ?></div>
 </section>
+<script>
+// Animasi muncul saat di-scroll (hanya tampilan).
+(function () {
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+    var groups = [
+        ['.df-heading', 0], ['.df-stage', 120], ['.df-controls', 200],
+        ['.feature-inner > div', 0], ['.feature-inner > .button', 150],
+        ['.journal-spot', 0, true]
+    ];
+    var targets = [];
+    groups.forEach(function (group) {
+        document.querySelectorAll(group[0]).forEach(function (el) {
+            if (group[2]) {
+                // Kartu jurnal muncul bergantian.
+                Array.prototype.forEach.call(el.children, function (child, i) {
+                    child.classList.add('reveal');
+                    child.style.transitionDelay = (i * 120) + 'ms';
+                    targets.push(child);
+                });
+                var heading = el.parentNode.querySelector('.section-heading');
+                if (heading) { heading.classList.add('reveal'); targets.push(heading); }
+                return;
+            }
+            el.classList.add('reveal');
+            el.style.transitionDelay = group[1] + 'ms';
+            targets.push(el);
+        });
+    });
+    var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                var el = entry.target;
+                el.classList.add('is-visible');
+                observer.unobserve(el);
+                // Setelah selesai, kembalikan ke gaya normal (hover tetap responsif).
+                setTimeout(function () {
+                    el.classList.remove('reveal', 'is-visible');
+                    el.style.transitionDelay = '';
+                }, 900 + (parseInt(el.style.transitionDelay, 10) || 0));
+            }
+        });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    targets.forEach(function (el) { observer.observe(el); });
+})();
+</script>
