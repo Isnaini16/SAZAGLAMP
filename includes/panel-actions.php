@@ -157,23 +157,19 @@ function panel_int(string $key, string $label, int $min, ?int $max = null): int
 }
 
 /**
- * Tambah, ubah, hapus tipe kamar. Staff hanya boleh mengubah kamar cabangnya.
+ * Tambah, ubah, hapus tipe kamar. Admin dan staff boleh mengelola kamar di semua cabang.
  */
 function panel_rooms(array $authUser, string $form, int $id): string
 {
     $pdo = db();
-    $isAdmin = $authUser['role'] === 'admin';
 
-    // Untuk ubah/hapus: pastikan kamar ada dan staff hanya menyentuh cabangnya.
+    // Untuk ubah/hapus: pastikan kamar ada.
     if ($form === 'edit' || $form === 'delete') {
         $stmt = $pdo->prepare('SELECT branch_id FROM room_types WHERE id = :id');
         $stmt->execute(['id' => $id]);
         $room = $stmt->fetch();
         if (!$room) {
             throw new RuntimeException('Tipe kamar tidak ditemukan.');
-        }
-        if (!$isAdmin && (int) $room['branch_id'] !== (int) $authUser['branch_id']) {
-            throw new RuntimeException('Anda hanya dapat mengelola kamar di cabang Anda.');
         }
     }
 
@@ -189,7 +185,7 @@ function panel_rooms(array $authUser, string $form, int $id): string
     }
 
     $name        = panel_text('name', 'Nama kamar', 100);
-    $branchId    = $isAdmin ? panel_int('branch_id', 'Cabang', 1) : (int) $authUser['branch_id'];
+    $branchId    = panel_int('branch_id', 'Cabang', 1);
     $categoryId  = panel_int('category_id', 'Kategori', 1);
     $capacity    = panel_int('capacity', 'Kapasitas', 1, 50);
     $stock       = panel_int('total_stock', 'Stok total', 0, 1000);
@@ -539,9 +535,7 @@ function panel_stays(array $authUser, string $form, int $id): string
     if (!$booking) {
         throw new RuntimeException('Reservasi tidak ditemukan.');
     }
-    if ($authUser['role'] !== 'admin' && (int) $booking['branch_id'] !== (int) $authUser['branch_id']) {
-        throw new RuntimeException('Reservasi ini bukan milik cabang Anda.');
-    }
+    // Admin dan staff boleh memproses reservasi di semua cabang.
 
     $findStay = function () use ($pdo, $id): int {
         $stmt = $pdo->prepare('SELECT id FROM stays WHERE booking_id = :id');
@@ -616,9 +610,7 @@ function panel_cancellations(array $authUser, string $form, int $id): string
     if (!$request) {
         throw new RuntimeException('Pengajuan tidak ditemukan.');
     }
-    if ($authUser['role'] !== 'admin' && (int) $request['branch_id'] !== (int) $authUser['branch_id']) {
-        throw new RuntimeException('Pengajuan ini bukan milik cabang Anda.');
-    }
+    // Admin dan staff boleh meninjau pengajuan di semua cabang.
 
     if ($form === 'review') {
         if ($request['status'] !== 'pending') {
