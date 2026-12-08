@@ -35,7 +35,7 @@ $back = e(panel_url($tab, $role));
             'users' => [
                 'name' => ['Nama', 'text', true], 'email' => ['Email', 'email', true], 'phone' => ['Telepon', 'tel', false],
                 'address' => ['Alamat', 'textarea', false], 'role' => ['Peran', 'select', true, ['user' => 'User', 'staff' => 'Staff', 'admin' => 'Admin']],
-                'branch_id' => ['Cabang staff', 'select', false, $branchOptions],
+                'branch_id' => ['Cabang utama staff (bawaan saat login)', 'select', false, $branchOptions],
                 'password' => ['Password', 'password', $action === 'add'], 'is_active' => ['Status', 'select', true, $activeOptions],
             ],
         ];
