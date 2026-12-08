@@ -34,39 +34,18 @@ $insuranceResult = mysqli_query(
 
 $insurance = mysqli_fetch_assoc($insuranceResult);
 
+intro(
+    'Reservasi SAZAGLAMP',
+    'Rencanakan waktu menginap.',
+    'Pilih tipe kamar, tentukan jadwal, dan lengkapi data kontak pemesan.'
+);
 ?>
 
-<header class="wrap bk-head">
-    <p class="eyebrow"><span></span> Reservasi SAZAGLAMP</p>
-    <ol class="bk-steps" aria-label="Tahapan reservasi">
-        <li class="is-done"><span>✓</span>Pilih kamar</li>
-        <li class="is-current" aria-current="step"><span>2</span>Data reservasi</li>
-        <li><span>3</span>Pembayaran</li>
-        <li><span>4</span>Konfirmasi</li>
-    </ol>
-</header>
+<div class="wrap section split">
 
-<div class="wrap bk-layout">
+    <form method="post" action="proses/booking.php" class="box stack" id="booking-form">
 
-    <form method="post" action="proses/booking.php" class="box stack bk-form" id="booking-form">
-
-<?php $cardLocation = $room ? find_by($data['branches'], 'id', (string) $room['branch_id']) : null; ?>
-        <div class="pay-room" id="bk-room-card"<?= $room ? '' : ' hidden' ?>>
-            <img id="bk-room-photo" src="<?= e($room ? photo($room['branch_id']) : '') ?>" alt="">
-            <div>
-                <p class="pay-room-kicker">Kamar pilihanmu</p>
-                <h2 id="bk-room-name"><?= e($room['name'] ?? '') ?></h2>
-                <p class="pay-room-meta" id="bk-room-location"><?= e($cardLocation['location'] ?? '') ?></p>
-            </div>
-        </div>
-
-        <ul class="pay-perks">
-            <li><span class="pay-perk-icon i-card" aria-hidden="true"></span>Kartu menginap digital setelah lunas</li>
-            <li><span class="pay-perk-icon i-shield" aria-hidden="true"></span>Opsi refund dengan Stay Protection</li>
-            <li><span class="pay-perk-icon i-search" aria-hidden="true"></span>Status bisa dicek kapan saja</li>
-        </ul>
-
-        <h2 class="bk-section-title"><span>1</span>Kamar &amp; jadwal</h2>
+        <h2>Detail reservasi</h2>
 
         <?php if ($bookingError !== ''): ?>
 
@@ -93,8 +72,6 @@ $insurance = mysqli_fetch_assoc($insuranceResult);
                         data-price="<?= e($unit['price_per_night']) ?>"
                         data-name="<?= e($unit['name']) ?>"
                         data-capacity="<?= e($unit['capacity']) ?>"
-                        data-photo="<?= e(photo($unit['branch_id'])) ?>"
-                        data-location="<?= e($location['location']) ?>"
                         <?= $selectedRoomId === (string) $unit['id'] ? 'selected' : '' ?>
                     >
                         <?= e($unit['name'] . ' · ' . $location['location']) ?>
@@ -149,7 +126,7 @@ $insurance = mysqli_fetch_assoc($insuranceResult);
 
         <!-- AKHIR INTEGRASI AJAX -->
 
-        <h2 class="bk-section-title"><span>2</span>Data pemesan</h2>
+        <h3>Kontak pemesan</h3>
 
         <label>Nama lengkap
 
@@ -195,9 +172,7 @@ $insurance = mysqli_fetch_assoc($insuranceResult);
 
         <?php if ($insurance): ?>
 
-            <h2 class="bk-section-title"><span>3</span>Tambahan untuk menginap</h2>
-
-            <label class="check-card bk-addon">
+            <label class="check-card">
 
                 <input
                     type="checkbox"
@@ -207,9 +182,7 @@ $insurance = mysqli_fetch_assoc($insuranceResult);
                     <?= ($old['insurance_plan_id'] ?? '') === '1' ? 'checked' : '' ?>
                 >
 
-                <span class="bk-addon-icon" aria-hidden="true"></span>
-
-                <span class="bk-addon-text">
+                <span>
 
                     <b>Tambahkan SAZAGLAMP Stay Protection</b>
 
@@ -231,8 +204,6 @@ $insurance = mysqli_fetch_assoc($insuranceResult);
 
                 </span>
 
-                <span class="bk-addon-price"><?= e(rupiah($insurance['premium'])) ?><small>/reservasi</small></span>
-
             </label>
 
         <?php endif; ?>
@@ -249,16 +220,9 @@ $insurance = mysqli_fetch_assoc($insuranceResult);
 
     </form>
 
-    <aside class="box sticky bk-summary">
+    <aside class="box sticky">
 
-        <p class="bk-summary-title">Ringkasan reservasi</p>
-
-        <div class="bk-dates" aria-hidden="true">
-            <div><small>Check-in</small><b id="bk-in">—</b></div>
-            <div><small>Check-out</small><b id="bk-out">—</b></div>
-        </div>
-
-        <p class="bk-selected-label">Kamar dipilih</p>
+        <p class="eyebrow"><span></span> Ringkasan pesanan</p>
 
         <h2 id="summary-room">
 
@@ -787,37 +751,4 @@ checkAvailability();
 // AKHIR INTEGRASI AJAX - ZAHRA
 // ==========================================
 
-</script>
-
-<script>
-// Kotak tanggal di ringkasan (hanya tampilan, membaca input tanggal yang sudah ada).
-(function () {
-    var form = document.getElementById('booking-form');
-    if (!form) { return; }
-    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    function pretty(value) {
-        if (!value) { return '—'; }
-        var p = value.split('-');
-        return parseInt(p[2], 10) + ' ' + months[parseInt(p[1], 10) - 1] + ' ' + p[0];
-    }
-    function sync() {
-        document.getElementById('bk-in').textContent = pretty(form.elements.check_in.value);
-        document.getElementById('bk-out').textContent = pretty(form.elements.check_out.value);
-    }
-    var roomSelect = form.elements.room_type_id;
-    function syncRoom() {
-        var option = roomSelect.options[roomSelect.selectedIndex];
-        var card = document.getElementById('bk-room-card');
-        if (!option || !option.value) { card.hidden = true; return; }
-        card.hidden = false;
-        document.getElementById('bk-room-photo').src = option.getAttribute('data-photo');
-        document.getElementById('bk-room-name').textContent = option.getAttribute('data-name');
-        document.getElementById('bk-room-location').textContent = option.getAttribute('data-location');
-    }
-    roomSelect.addEventListener('change', syncRoom);
-    syncRoom();
-    form.elements.check_in.addEventListener('change', sync);
-    form.elements.check_out.addEventListener('change', sync);
-    sync();
-})();
 </script>

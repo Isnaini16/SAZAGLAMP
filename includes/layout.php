@@ -22,11 +22,9 @@ function render_header(string $page, string $title): void
 <body>
 <a class="skip" href="#konten">Lewati ke konten</a>
 <?php if ($page !== 'panel'): ?>
-<header class="masthead<?= $page === 'home' ? ' on-photo' : (in_array($page, ['destinations', 'branch', 'room', 'track', 'login', 'register', 'account'], true) ? ' on-dark' : '') ?>">
+<header class="masthead<?= $page === 'home' ? ' on-photo' : (in_array($page, ['destinations', 'branch', 'room', 'track'], true) ? ' on-dark' : '') ?>">
     <div class="wrap topbar">
         <?php brand(); ?>
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu-utama" aria-label="Buka menu"><span></span><span></span><span></span></button>
-        <div class="nav-menu" id="menu-utama">
         <nav class="topnav" aria-label="Navigasi utama">
             <?php foreach (['home' => 'Beranda', 'destinations' => 'Destinasi', 'articles' => 'Artikel', 'guide' => 'Cara Reservasi'] as $item => $label): ?>
                 <?php $active = $page === $item || ($item === 'destinations' && in_array($page, ['branch', 'room'], true)) || ($item === 'articles' && $page === 'article'); ?>
@@ -64,7 +62,6 @@ function render_header(string $page, string $title): void
 
             <?php endif; ?>
         </div>
-        </div>
 
     </div>
 </header>
@@ -80,7 +77,7 @@ function render_header(string $page, string $title): void
         bar.classList.toggle('is-scrolled', y > 8);
         // Sembunyi saat scroll ke bawah, muncul lagi saat scroll ke atas.
         if (Math.abs(y - lastY) > 6) {
-            bar.classList.toggle('is-hidden', y > lastY && y > bar.offsetHeight && !bar.classList.contains('menu-open'));
+            bar.classList.toggle('is-hidden', y > lastY && y > bar.offsetHeight);
             lastY = y;
         }
         if (y <= 8) { bar.classList.remove('is-hidden'); }
@@ -94,25 +91,6 @@ function render_header(string $page, string $title): void
     window.addEventListener('resize', update);
     window.addEventListener('scroll', update, { passive: true });
     document.addEventListener('DOMContentLoaded', update);
-
-    // Menu hamburger di layar kecil. Hanya tampilan.
-    var toggle = bar.querySelector('.nav-toggle');
-    function setMenu(open) {
-        bar.classList.toggle('menu-open', open);
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        toggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
-    }
-    toggle.addEventListener('click', function () { setMenu(!bar.classList.contains('menu-open')); });
-    bar.querySelectorAll('.nav-menu a').forEach(function (link) {
-        link.addEventListener('click', function () { setMenu(false); });
-    });
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && bar.classList.contains('menu-open')) { setMenu(false); toggle.focus(); }
-    });
-    document.addEventListener('click', function (event) {
-        if (bar.classList.contains('menu-open') && !bar.contains(event.target)) { setMenu(false); }
-    });
-    window.addEventListener('resize', function () { if (window.innerWidth > 780) { setMenu(false); } });
 })(document.querySelector('.masthead'));
 </script>
 <?php endif; ?>
@@ -182,7 +160,7 @@ function intro(string $eyebrow, string $title, string $description): void
 {
     ?>
     <header class="intro">
-        <div class="wrap"><p class="eyebrow"><span></span><?= e($eyebrow) ?></p><h1><?= e($title) ?></h1></div>
+        <div class="wrap"><p class="eyebrow"><span></span><?= e($eyebrow) ?></p><h1><?= e($title) ?></h1><p><?= e($description) ?></p></div>
     </header>
     <?php
 }
@@ -299,48 +277,6 @@ function booking_details(array $booking, array $rooms): void
         <div><dt>Kode booking</dt><dd class="booking-code"><?= e($booking['booking_code']) ?></dd></div>
         <?php foreach ($details as $label => $value): ?><div><dt><?= e($label) ?></dt><dd><?= e($value) ?></dd></div><?php endforeach; ?>
     </dl>
-    <?php
-}
-
-/**
- * Kartu menginap bergaya boarding pass. Hanya tampilan; data dari booking yang sudah dimuat.
- */
-function stay_ticket(array $booking, array $rooms = []): void
-{
-    $roomName = $booking['room_name'] ?? (find_by($rooms, 'id', (string) $booking['room_type_id'])['name'] ?? 'Kamar');
-    $split = function (string $date): array {
-        $parts = explode(' ', display_date($date));
-        return [$parts[0] . ' ' . $parts[1], $parts[2]];
-    };
-    [$inDay, $inYear] = $split($booking['check_in']);
-    [$outDay, $outYear] = $split($booking['check_out']);
-    ?>
-    <div class="pass-frame">
-        <div class="pass">
-            <div class="pass-top">
-                <div class="pass-head">
-                    <div><small>Kode booking</small><b class="pass-code"><?= e($booking['booking_code']) ?></b></div>
-                    <?php status_badge($booking['status']); ?>
-                </div>
-                <div class="pass-route">
-                    <div><small>Check-in</small><strong><?= e($inDay) ?></strong><span><?= e($inYear) ?></span></div>
-                    <span class="pass-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4 3 20h18L12 4z"/><path d="M12 4v16M9.5 20l2.5-5 2.5 5"/></svg></span>
-                    <div class="pass-right"><small>Check-out</small><strong><?= e($outDay) ?></strong><span><?= e($outYear) ?></span></div>
-                </div>
-                <div class="pass-grid">
-                    <div class="pass-wide"><small>Kamar</small><b><?= e($roomName) ?></b></div>
-                    <div><small>Unit</small><b><?= e($booking['quantity']) ?></b></div>
-                    <div><small>Tamu</small><b><?= e($booking['guest_count']) ?></b></div>
-                    <div class="pass-wide"><small>Total</small><b><?= e(rupiah($booking['total_amount'])) ?></b></div>
-                </div>
-            </div>
-            <div class="pass-cut" aria-hidden="true"></div>
-            <div class="pass-bottom">
-                <img src="assets/img/qr-card.png" width="104" height="104" alt="Ilustrasi QR kartu menginap">
-                <small>Tunjukkan kartu ini kepada staff saat check-in</small>
-            </div>
-        </div>
-    </div>
     <?php
 }
 

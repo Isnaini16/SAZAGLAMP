@@ -146,20 +146,9 @@ intro(
     'Pembayaran.',
     'Periksa total tagihan dan pilih cara bayar yang kamu inginkan.'
 );
-// Foto kamar untuk tampilan: dari katalog kamar yang sudah dimuat.
-$payRoom = find_by($data['room_types'], 'id', (string) $booking['room_type_id']);
 ?>
 
-<div class="wrap">
-    <ol class="bk-steps pay-steps" aria-label="Tahapan reservasi">
-        <li class="is-done"><span>✓</span>Pilih kamar</li>
-        <li class="is-done"><span>✓</span>Data reservasi</li>
-        <li class="<?= $isConfirmed ? 'is-done' : 'is-current' ?>"<?= $isConfirmed ? '' : ' aria-current="step"' ?>><span><?= $isConfirmed ? '✓' : '3' ?></span>Pembayaran</li>
-        <li class="<?= $isConfirmed ? 'is-current' : '' ?>"<?= $isConfirmed ? ' aria-current="step"' : '' ?>><span>4</span>Konfirmasi</li>
-    </ol>
-</div>
-
-<div class="wrap section split pay-layout">
+<div class="wrap section split">
 
     <?php if ($isConfirmed): ?>
 
@@ -175,13 +164,26 @@ $payRoom = find_by($data['room_types'], 'id', (string) $booking['room_type_id'])
 
             <p>Ini merupakan pembayaran simulasi. Tidak ada uang yang ditransfer.</p>
 
-            <?php stay_ticket($booking); ?>
+            <dl class="details">
+                <div>
+                    <dt>Kode booking</dt>
+                    <dd class="booking-code">
+                        <?= e($booking['booking_code']) ?>
+                    </dd>
+                </div>
 
-            <a class="button full" href="proses/download-ticket.php?booking=<?= e($booking['id']) ?>" target="_blank" rel="noopener">
-                Unduh / cetak tiket <span aria-hidden="true">↓</span>
-            </a>
+                <div>
+                    <dt>Total pembayaran</dt>
+                    <dd><?= e(rupiah($booking['total_amount'])) ?></dd>
+                </div>
 
-            <a class="button outline" href="<?= e(url('account')) ?>">
+                <div>
+                    <dt>Status reservasi</dt>
+                    <dd><?php status_badge($booking['status']); ?></dd>
+                </div>
+            </dl>
+
+            <a class="button full" href="<?= e(url('account')) ?>">
                 Lihat akun saya <span aria-hidden="true">→</span>
             </a>
 
@@ -228,24 +230,9 @@ $payRoom = find_by($data['room_types'], 'id', (string) $booking['room_type_id'])
 
     <?php else: ?>
 
-        <section class="box stack pay-main">
+        <section class="box stack">
 
-            <div class="pay-room">
-                <img src="<?= e(photo((int) ($payRoom['branch_id'] ?? 0))) ?>" alt="">
-                <div>
-                    <p class="pay-room-kicker">Reservasi <?= e($booking['booking_code']) ?></p>
-                    <h2><?= e($booking['room_name'] ?? ($payRoom['name'] ?? 'Kamar')) ?></h2>
-                    <p class="pay-room-meta"><?= e(booking_dates($booking)) ?> · <?= e($booking['quantity']) ?> unit · <?= e($booking['guest_count']) ?> tamu</p>
-                </div>
-            </div>
-
-            <ul class="pay-perks">
-                <li><span class="pay-perk-icon i-card" aria-hidden="true"></span>Kartu menginap digital setelah lunas</li>
-                <li><span class="pay-perk-icon i-shield" aria-hidden="true"></span>Data pembayaran tidak disimpan</li>
-                <li><span class="pay-perk-icon i-search" aria-hidden="true"></span>Status bisa dicek kapan saja</li>
-            </ul>
-
-            <h2 class="pay-title">Pilih metode pembayaran</h2>
+            <h2>Pilih metode pembayaran</h2>
 
             <?php if ($bookingSuccess !== ''): ?>
                 <div role="status" style="background: #E2EDDF; color: #346448; padding: 12px 16px; border-radius: 8px;">
@@ -332,11 +319,9 @@ $payRoom = find_by($data['room_types'], 'id', (string) $booking['room_type_id'])
 
                 </fieldset>
 
-                <button class="button full pay-button" type="submit">
+                <button class="button full" type="submit">
                     Lanjutkan pembayaran <span aria-hidden="true">→</span>
                 </button>
-
-                <p class="pay-secure">🔒 Pembayaran simulasi · aman</p>
 
             </form>
 
@@ -344,9 +329,9 @@ $payRoom = find_by($data['room_types'], 'id', (string) $booking['room_type_id'])
 
     <?php endif; ?>
 
-    <aside class="box stack pay-summary">
+    <aside class="box stack">
 
-        <h2>Ringkasan tagihan</h2>
+        <h2>Ringkasan pesanan</h2>
 
         <div>
             <?php if ($isExpired): ?>

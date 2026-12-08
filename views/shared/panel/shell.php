@@ -34,7 +34,7 @@ $panelView = $panelViews[$tab] ?? 'operations.php';
             }
         })(document.querySelector('.ops-nav'));
         </script>
-                <div class="ops-exit"><a href="<?= e(url()) ?>">Ke situs publik</a><form method="post" action="proses/logout.php" style="margin: 0;"><input type="hidden" name="csrf_token" value="<?= e($_SESSION['logout_token']) ?>"><button type="submit">Keluar</button></form></div>
+                <div class="ops-exit"><a href="<?= e(url()) ?>">← Ke situs publik</a><form method="post" action="proses/logout.php" style="margin: 0;"><input type="hidden" name="csrf_token" value="<?= e($_SESSION['logout_token']) ?>"><button type="submit">Keluar</button></form></div>
     </aside>
     <div class="ops-main">
         <header class="ops-header"><span>SAZAGLAMP <span aria-hidden="true">/</span> <?= e(ucfirst($role)) ?></span></header>
