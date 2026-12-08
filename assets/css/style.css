@@ -1060,6 +1060,10 @@ input[type="checkbox"] {
     display: block;
     width: 100%;
     padding: 9px 10px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    font-weight: 400;
     border-radius: 6px;
     color: #e9eee5;
     font-size: .9rem;
@@ -1242,6 +1246,15 @@ td .text-arrow {
     min-width: max-content;
 }
 
+td .text-arrow+.text-arrow {
+    margin-left: 0;
+}
+
+td .booking-code,
+td b {
+    display: block;
+}
+
 .badge {
     display: inline-block;
     padding: 3px 8px;
@@ -1389,6 +1402,12 @@ td .text-arrow {
 
     .ops-exit {
         display: flex;
+        gap: 4px;
+    }
+
+    .ops-exit>a,
+    .ops-exit>form {
+        flex: 1;
     }
 }
 

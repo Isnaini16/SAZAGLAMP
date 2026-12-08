@@ -130,12 +130,12 @@ function render_panel_cells(string $tab, array $row, array $data, string $role):
             }
         ?></td>
     <?php elseif ($tab === 'stays'): ?>
-        <td><b><?= e($room['name']) ?></b><small class="booking-code"><?= e($booking['booking_code']) ?></small></td>
+        <td><span class="booking-code"><?= e($booking['booking_code']) ?></span><b><?= e($room['name']) ?></b></td>
         <td><?= e(booking_dates($booking)) ?></td>
         <td><?php status_badge($booking['status']); ?></td>
         <td><?php panel_link('Buka checklist', $tab, $role, 'stay', $id); ?></td>
     <?php elseif ($tab === 'cancellations'): ?>
-        <td><b><?= e($room['name']) ?></b><small class="booking-code"><?= e($booking['booking_code']) ?></small><small><?= e($row['reason']) ?></small></td>
+        <td><span class="booking-code"><?= e($booking['booking_code']) ?></span><b><?= e($room['name']) ?></b><small>Alasan: <?= e($row['reason']) ?></small></td>
         <td><?php status_badge($row['status']); ?><?php if ($row['staff_notes']): ?><small><?= e($row['staff_notes']) ?></small><?php endif; ?></td>
         <td>
             <?php if ($row['refund_amount']): ?>

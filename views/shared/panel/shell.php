@@ -13,6 +13,7 @@ $panelView = $panelViews[$tab] ?? 'operations.php';
     <aside class="ops-side">
         <?php brand(); ?>
                 <div class="ops-workspace"><span class="avatar"><?= e(mb_strtoupper(mb_substr($authUser['name'], 0, 2))) ?></span><div><b><?= e($authUser['name']) ?></b><small><?= $role === 'admin' ? 'Semua cabang' : e($branchOptions[$staffBranch] ?? 'Cabang') ?></small></div></div>
+        <nav class="ops-nav" aria-label="Panel pengelola">
             <?php foreach ($tabs as $key => [$label, $icon]): ?><a href="<?= e(panel_url($key, $role)) ?>" <?= $tab === $key ? 'aria-current="page"' : '' ?>><span aria-hidden="true"><?= e($icon) ?></span><?= e($label) ?></a><?php endforeach; ?>
         </nav>
                 <div class="ops-exit"><a href="<?= e(url()) ?>">← Ke situs publik</a><form method="post" action="proses/logout.php" style="margin: 0;"><input type="hidden" name="csrf_token" value="<?= e($_SESSION['logout_token']) ?>"><button type="submit">Keluar</button></form></div>
