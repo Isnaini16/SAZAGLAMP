@@ -22,7 +22,7 @@ function render_header(string $page, string $title): void
 <body>
 <a class="skip" href="#konten">Lewati ke konten</a>
 <?php if ($page !== 'panel'): ?>
-<header class="masthead<?= $page === 'home' ? ' on-photo' : ($page === 'destinations' ? ' on-dark' : '') ?>">
+<header class="masthead<?= $page === 'home' ? ' on-photo' : (in_array($page, ['destinations', 'branch', 'room', 'track'], true) ? ' on-dark' : '') ?>">
     <div class="wrap topbar">
         <?php brand(); ?>
         <nav class="topnav" aria-label="Navigasi utama">
@@ -112,6 +112,44 @@ function render_footer(string $page, string $today): void
     </div>
     <div class="wrap footer-bottom"><span>© <?= e(substr($today, 0, 4)) ?> SAZAGLAMP</span><span>Prototipe tugas Pemrograman Web · PTIK</span></div>
 </footer>
+<?php if ($page !== 'home'): ?>
+<script>
+// Animasi muncul saat dibuka / di-scroll untuk semua halaman selain Beranda. Hanya tampilan.
+(function () {
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+    var selectors = [
+        'main .section-heading', 'main .dx-filter', 'main .dx-list-head', 'main .notice',
+        'main .cards > *', 'main .ar-grid > *', 'main .gd-cards > *', 'main .gd-contact',
+        'main .content-split > *', 'main .split > *', 'main .auth-shell', 'main .article-view > *',
+        'main .stack > .box', 'main > .wrap > .box', 'main .rm-heading', 'main .rm-grid > *', 'main .rd-card', '.footer-grid > *'
+    ];
+    var seen = [];
+    var targets = [];
+    document.querySelectorAll(selectors.join(',')).forEach(function (el) {
+        if (seen.indexOf(el) !== -1 || el.closest('.reveal')) { return; }
+        seen.push(el);
+        // Saudara dalam satu wadah muncul bergantian.
+        var index = Array.prototype.indexOf.call(el.parentNode.children, el);
+        el.classList.add('reveal');
+        el.style.transitionDelay = Math.min(index, 5) * 90 + 'ms';
+        targets.push(el);
+    });
+    var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (!entry.isIntersecting) { return; }
+            var el = entry.target;
+            el.classList.add('is-visible');
+            observer.unobserve(el);
+            setTimeout(function () {
+                el.classList.remove('reveal', 'is-visible');
+                el.style.transitionDelay = '';
+            }, 900 + (parseInt(el.style.transitionDelay, 10) || 0));
+        });
+    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+    targets.forEach(function (el) { observer.observe(el); });
+})();
+</script>
+<?php endif; ?>
 <?php endif; ?>
 </body>
 </html>

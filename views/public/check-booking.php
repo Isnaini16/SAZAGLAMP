@@ -204,14 +204,17 @@ if ($booking) {
     }
 }
 
-intro('Reservasi SAZAGLAMP', 'Cek booking.', 'Masukkan kode booking serta email atau nomor telepon yang kamu gunakan saat memesan.');
 ?>
 
-<div class="wrap section split">
+<div class="cb-page">
+<div class="cb-inner">
 
-    <form method="post" action="<?= e(url('track')) ?>" class="box stack" id="track-form">
+    <form method="post" action="<?= e(url('track')) ?>" class="cb-card stack" id="track-form">
 
-        <h2>Cari reservasi</h2>
+        <div class="cb-title">
+            <h1>Cek booking</h1>
+            <p>Masukkan kode booking serta email atau nomor telepon yang kamu gunakan saat memesan.</p>
+        </div>
 
         <?php if ($error !== ''): ?>
 
@@ -223,17 +226,22 @@ intro('Reservasi SAZAGLAMP', 'Cek booking.', 'Masukkan kode booking serta email 
 
         <input type="hidden" name="csrf_token" value="<?= e($_SESSION['track_token']) ?>">
 
-        <label>Kode booking<input name="booking_code" maxlength="40" autocomplete="off" required placeholder="GLP-…" value="<?= e($bookingCode) ?>"></label>
+        <label class="cb-field cb-code">Kode booking<input name="booking_code" maxlength="40" autocomplete="off" required placeholder="GLP-…" value="<?= e($bookingCode) ?>"></label>
 
-        <label>Email atau nomor telepon<input name="contact" maxlength="150" required></label>
+        <label class="cb-field cb-contact">Email atau nomor telepon<input name="contact" maxlength="150" required></label>
 
-        <button class="button full" type="submit">
+        <button class="cb-submit" type="submit">
             Cek status booking <span aria-hidden="true">→</span>
         </button>
 
+        <?php if (!$booking): ?>
+            <p class="cb-note">Kartu menginap dan checklist serah terima tersedia ketika reservasi sudah terkonfirmasi.</p>
+        <?php endif; ?>
+
     </form>
 
-    <section class="box stack">
+    <?php if ($booking): ?>
+    <section class="cb-result stack">
 
         <p class="eyebrow"><span></span> Status booking</p>
 
@@ -387,4 +395,6 @@ intro('Reservasi SAZAGLAMP', 'Cek booking.', 'Masukkan kode booking serta email 
         <?php endif; ?>
 
     </section>
+    <?php endif; ?>
+</div>
 </div>

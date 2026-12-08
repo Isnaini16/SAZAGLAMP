@@ -3376,3 +3376,733 @@ main {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* ===== Detail destinasi & kamar: foto lebar penuh sampai atas ===== */
+.dh-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: clamp(380px, 62vh, 540px);
+    overflow: hidden;
+    background: var(--forest);
+    color: #fff;
+}
+
+.dh-hero>img {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dh-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(9, 24, 18, .55) 0%, rgba(9, 24, 18, .05) 30%, rgba(9, 24, 18, .15) 55%, rgba(9, 24, 18, .82) 100%);
+}
+
+.dh-inner {
+    padding: 40px 0 44px;
+}
+
+.dh-inner .crumbs {
+    color: rgba(255, 255, 255, .78);
+    margin-bottom: 14px;
+}
+
+.dh-inner .crumbs a {
+    color: #fff;
+}
+
+.dh-inner h1 {
+    margin: 8px 0 10px;
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    text-shadow: 0 2px 20px rgba(0, 0, 0, .25);
+}
+
+.dh-inner>p:last-child {
+    max-width: 560px;
+    margin: 0;
+    color: rgba(255, 255, 255, .88);
+    font-size: 1.04rem;
+}
+
+/* Foto naik ke belakang navbar */
+.masthead:not(.on-photo)~main:has(> .dh-hero:first-child) {
+    padding-top: 0;
+}
+
+.masthead:not(.on-photo)~main>.dh-hero:first-child {
+    padding-top: var(--nav-h);
+}
+
+
+/* ===== Animasi pembuka bagian atas (semua halaman selain Beranda) ===== */
+.dx-hero-text>*,
+.dh-inner>*,
+.gd-head>*,
+.ar-head>*,
+.intro .wrap>* {
+    animation: fade-up .8s cubic-bezier(.22, .8, .3, 1) both;
+}
+
+.dx-hero-text>*:nth-child(2),
+.dh-inner>*:nth-child(2),
+.gd-head>*:nth-child(2),
+.ar-head>*:nth-child(2),
+.intro .wrap>*:nth-child(2) { animation-delay: .12s; }
+
+.dx-hero-text>*:nth-child(3),
+.dh-inner>*:nth-child(3),
+.intro .wrap>*:nth-child(3) { animation-delay: .24s; }
+
+.dx-hero-text>*:nth-child(4),
+.dh-inner>*:nth-child(4) { animation-delay: .36s; }
+
+.dx-hero-photo {
+    animation: fade-in-scale 1s cubic-bezier(.22, .8, .3, 1) .2s both;
+}
+
+@keyframes fade-in-scale {
+    from { opacity: 0; transform: scale(.96); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Foto lebar halaman detail: dari gelap ke terang */
+.dh-hero>img {
+    animation: hero-fade 1.2s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dx-hero-text>*,
+    .dh-inner>*,
+    .gd-head>*,
+    .ar-head>*,
+    .intro .wrap>*,
+    .dx-hero-photo,
+    .dh-hero>img {
+        animation: none;
+    }
+}
+
+
+/* ===== Pilihan menginap (halaman destinasi) ===== */
+.rm-heading {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    margin: 10px 0 34px;
+    text-align: center;
+}
+
+.rm-watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: -1;
+    transform: translate(-50%, -58%);
+    font: 700 clamp(4rem, 13vw, 9.5rem)/1 var(--serif);
+    letter-spacing: .08em;
+    color: rgba(32, 59, 48, .05);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.rm-heading,
+.rm-grid {
+    isolation: isolate;
+}
+
+.rm-kicker {
+    margin: 0;
+    color: #a0723f;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+}
+
+.rm-heading h2 {
+    font-size: clamp(1.9rem, 3.4vw, 2.7rem);
+}
+
+.rm-heading p:last-child:not(.rm-kicker) {
+    max-width: 480px;
+    margin: 0;
+    color: var(--muted);
+}
+
+.rm-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 26px;
+}
+
+.rm-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 6px 18px rgba(20, 45, 37, .05);
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+
+.rm-card:hover {
+    transform: translateY(-4px);
+    border-color: transparent;
+    box-shadow: 0 18px 34px rgba(20, 45, 37, .12), inset 0 -4px 0 var(--forest);
+}
+
+.rm-photo {
+    display: block;
+    overflow: hidden;
+    border-radius: 20px 20px 0 0;
+}
+
+.rm-photo img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    transition: transform .4s ease;
+}
+
+.rm-card:hover .rm-photo img {
+    transform: scale(1.05);
+}
+
+/* Pita kategori yang menonjol di kiri */
+.rm-ribbon {
+    position: relative;
+    align-self: flex-start;
+    margin: -20px 0 0 -8px;
+    padding: 8px 16px 8px 22px;
+    border-radius: 0 12px 12px 0;
+    background: var(--forest);
+    color: #fff;
+    font-size: .84rem;
+    font-weight: 700;
+}
+
+.rm-ribbon::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -8px;
+    border-top: 8px solid #0d2018;
+    border-left: 8px solid transparent;
+}
+
+.rm-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 16px 22px 18px;
+}
+
+.rm-price {
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: .84rem;
+}
+
+.rm-price b {
+    font: 700 1.55rem/1 var(--serif);
+    color: var(--forest);
+}
+
+.rm-body h3 {
+    font-size: 1.35rem;
+    margin-bottom: 16px;
+}
+
+.rm-body h3 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.rm-icons {
+    display: flex;
+    justify-content: flex-start;
+    gap: 22px;
+    margin: auto 0 0;
+    padding: 14px 0 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+    font-size: .82rem;
+    color: var(--ink);
+}
+
+.rm-icons li,
+.rd-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.rm-icons svg,
+.rd-meta svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: #4d6f57;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ===== Detail kamar: kartu horizontal ===== */
+.rm-heading-small {
+    margin-top: 0;
+}
+
+.rd-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) 250px;
+    gap: 28px;
+    padding: 18px;
+    border-radius: 26px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 28px rgba(20, 45, 37, .07);
+}
+
+.rd-photo {
+    position: relative;
+    min-height: 250px;
+    overflow: hidden;
+    border-radius: 18px;
+}
+
+.rd-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.rd-pill {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--forest);
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+.rd-main {
+    padding: 8px 0;
+}
+
+.rd-main h3 {
+    font-size: clamp(1.7rem, 2.6vw, 2.2rem);
+    margin-bottom: 12px;
+}
+
+.rd-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.rd-chip {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--sage);
+    color: var(--forest);
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+.rd-meta {
+    font-size: .86rem;
+}
+
+.rd-facilities {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 18px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    font-size: .9rem;
+}
+
+.rd-facilities li {
+    position: relative;
+    padding-left: 24px;
+}
+
+.rd-facilities li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 3px;
+    width: 16px;
+    height: 16px;
+    background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234d6f57' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+
+.rd-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: .84rem;
+}
+
+.rd-side {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 6px 8px 26px;
+    border-left: 1px solid var(--line);
+}
+
+.rd-label {
+    margin: 0;
+    color: var(--muted);
+    font-size: .84rem;
+}
+
+.rd-price {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: .86rem;
+}
+
+.rd-price b {
+    display: block;
+    font-size: 1.6rem;
+    color: var(--forest);
+}
+
+.rd-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: var(--forest);
+    color: #fff;
+    font-weight: 700;
+    font-size: .92rem;
+    transition: background .2s ease;
+}
+
+.rd-button:hover {
+    background: #305546;
+}
+
+.rd-tip {
+    margin: auto 0 0;
+    padding-top: 16px;
+    color: var(--muted);
+    font-size: .8rem;
+}
+
+@media (max-width: 990px) {
+    .rm-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rd-card {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    }
+
+    .rd-side {
+        grid-column: 1 / -1;
+        padding: 16px 4px 4px;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+    }
+}
+
+@media (max-width: 640px) {
+    .rm-grid,
+    .rd-card {
+        grid-template-columns: 1fr;
+    }
+
+    .rd-photo {
+        min-height: 200px;
+    }
+
+    .rd-facilities {
+        grid-template-columns: 1fr;
+    }
+}
+
+.rm-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    border: 1.5px solid var(--forest);
+    color: var(--forest);
+    font-weight: 700;
+    font-size: .9rem;
+    transition: background .2s ease, color .2s ease;
+}
+
+.rm-button:hover,
+.rm-card:hover .rm-button {
+    background: var(--forest);
+    color: #fff;
+}
+
+/* Kartu kamar di tengah, berapa pun jumlahnya */
+.rm-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.rm-card {
+    flex: 0 1 360px;
+}
+
+@media (max-width: 640px) {
+    .rm-card {
+        flex-basis: 100%;
+    }
+}
+
+
+/* ===== Destinasi: foto jadi latar sisi kanan, gradasi hijau ke foto ===== */
+.dx-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.dx-hero-inner {
+    position: static;
+    min-height: 300px;
+}
+
+.dx-hero-text {
+    position: relative;
+    z-index: 1;
+}
+
+.dx-hero-photo {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    width: 62%;
+    height: auto;
+    border-radius: 0;
+    box-shadow: none;
+    animation: fade-in 1.2s ease .15s both;
+}
+
+.dx-hero-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, var(--forest) 0%, rgba(32, 59, 48, .88) 16%, rgba(32, 59, 48, .45) 42%, rgba(32, 59, 48, .08) 72%, rgba(32, 59, 48, 0) 100%),
+        linear-gradient(180deg, rgba(14, 32, 26, .45) 0%, rgba(14, 32, 26, 0) 35%);
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+}
+
+@media (max-width: 780px) {
+    .dx-hero-inner {
+        min-height: 0;
+    }
+
+    .dx-hero-photo {
+        width: 100%;
+    }
+
+    .dx-hero-photo::after {
+        background: linear-gradient(180deg, rgba(32, 59, 48, .78) 0%, rgba(32, 59, 48, .9) 100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dx-hero-photo {
+        animation: none;
+    }
+}
+
+
+/* ===== Cek booking: foto penuh + kartu kaca di tengah ===== */
+.cb-page {
+    position: relative;
+    isolation: isolate;
+    min-height: max(680px, 92vh);
+    background: #2d473d url('../img/hero.webp') center 50% / cover no-repeat;
+}
+
+.cb-page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgba(9, 24, 18, .55) 0%, rgba(9, 24, 18, .15) 35%, rgba(9, 24, 18, .25) 70%, rgba(9, 24, 18, .6) 100%);
+}
+
+.masthead:not(.on-photo)~main:has(> .cb-page:first-child) {
+    padding-top: 0;
+}
+
+.masthead:not(.on-photo)~main>.cb-page:first-child {
+    padding-top: var(--nav-h);
+}
+
+.cb-inner {
+    display: grid;
+    justify-items: center;
+    gap: 24px;
+    width: min(100% - 32px, 680px);
+    margin-inline: auto;
+    padding: 56px 0 72px;
+}
+
+.cb-card {
+    width: min(100%, 440px);
+    gap: 16px;
+    padding: 34px 32px 28px;
+    border-radius: 26px;
+    color: #fff;
+    background: linear-gradient(160deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .08));
+    border: 1px solid rgba(255, 255, 255, .38);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 24px 50px rgba(0, 0, 0, .25);
+    backdrop-filter: blur(18px) saturate(1.3);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    animation: fade-up .8s cubic-bezier(.22, .8, .3, 1) .15s both;
+}
+
+.cb-title {
+    text-align: center;
+    margin-bottom: 4px;
+}
+
+.cb-title h1 {
+    font-family: var(--sans);
+    font-size: 2.1rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+}
+
+.cb-title p {
+    margin: 8px 0 0;
+    color: rgba(255, 255, 255, .85);
+    font-size: .88rem;
+}
+
+.cb-field {
+    color: #fff;
+    font-size: .84rem;
+}
+
+.cb-field input {
+    min-height: 48px;
+    padding-left: 44px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, .45);
+    background-color: rgba(255, 255, 255, .16);
+    background-repeat: no-repeat;
+    background-position: 14px center;
+    background-size: 18px;
+    color: #fff;
+    transition: border-color .2s ease, background-color .2s ease;
+}
+
+.cb-field input::placeholder {
+    color: rgba(255, 255, 255, .65);
+}
+
+.cb-field input:focus {
+    outline: none;
+    border-color: #fff;
+    background-color: rgba(255, 255, 255, .24);
+}
+
+.cb-code input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2.5a2.5 2.5 0 0 0 0 5V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4.5a2.5 2.5 0 0 0 0-5z'/%3E%3Cpath d='M14 5v14' stroke-dasharray='2 2'/%3E%3C/svg%3E");
+}
+
+.cb-contact input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='m3.5 6 8.5 7 8.5-7'/%3E%3C/svg%3E");
+}
+
+.cb-submit {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 50px;
+    margin-top: 4px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #8fbf6a, #4f8a57);
+    color: #fff;
+    font-weight: 700;
+    font-size: .98rem;
+    box-shadow: 0 10px 22px rgba(30, 70, 40, .35);
+    transition: filter .2s ease, transform .2s ease;
+}
+
+.cb-submit:hover {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+}
+
+.cb-note {
+    margin: 2px 0 0;
+    text-align: center;
+    color: rgba(255, 255, 255, .8);
+    font-size: .8rem;
+}
+
+/* Hasil pencarian: kartu putih supaya mudah dibaca */
+.cb-result {
+    width: 100%;
+    padding: 28px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, .96);
+    box-shadow: 0 24px 50px rgba(0, 0, 0, .22);
+    animation: fade-up .8s cubic-bezier(.22, .8, .3, 1) .3s both;
+}
+
+@media (max-width: 560px) {
+    .cb-card {
+        padding: 28px 20px 22px;
+    }
+
+    .cb-result {
+        padding: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cb-card,
+    .cb-result {
+        animation: none;
+    }
+}
