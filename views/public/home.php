@@ -4,7 +4,6 @@
         <h1>Jeda sejenak,<br><em>lebih dekat ke alam.</em></h1>
         <p class="hero-copy">Bangun dengan udara sejuk, habiskan sore di teras, dan temukan penginapan yang pas untuk liburanmu.</p>
         <a class="button lime" href="<?= e(url('destinations')) ?>">Jelajahi Destinasi <span aria-hidden="true">→</span></a>
-        <span class="hero-caption"><span aria-hidden="true">◇</span> Ilustrasi suasana SAZAGLAMP</span>
     </div>
 </section>
 <div class="wrap booking-bar-wrap">
