@@ -24,13 +24,26 @@ if (!isset($tabs[$tab])) {
 
 $branchOptions = array_map('brand_name', array_column($data['branches'], 'name', 'id'));
 $rooms = $data['room_types'];
-if ($role === 'staff') {
-    // Cabang diambil dari akun yang login, bukan angka tetap.
-    $staffBranch = (int) $authUser['branch_id'];
-    $rooms = array_filter($rooms, function ($room) use ($staffBranch) {
-        return $room['branch_id'] === $staffBranch;
+
+// Cabang aktif: 0 = semua cabang. Admin dan staff boleh mengakses SEMUA cabang
+// dan memilihnya lewat dropdown "Cabang aktif" (?cabang=ID). Pilihan disimpan di
+// session per akun. Bawaan: staff -> cabang akunnya, admin -> semua cabang.
+$homeBranch = ($role === 'staff' && isset($branchOptions[(int) $authUser['branch_id']]))
+    ? (int) $authUser['branch_id']
+    : 0;
+$picked = query('cabang');
+if ($picked !== '' && preg_match('/^\d+$/', $picked) && ((int) $picked === 0 || isset($branchOptions[(int) $picked]))) {
+    $_SESSION['panel_branch'][(int) $authUser['id']] = (int) $picked;
+}
+$activeBranch = (int) ($_SESSION['panel_branch'][(int) $authUser['id']] ?? $homeBranch);
+if ($activeBranch !== 0 && !isset($branchOptions[$activeBranch])) {
+    $activeBranch = $homeBranch;
+}
+$activeBranchLabel = $activeBranch !== 0 ? $branchOptions[$activeBranch] : 'Semua cabang';
+if ($activeBranch !== 0) {
+    $rooms = array_filter($rooms, function ($room) use ($activeBranch) {
+        return (int) $room['branch_id'] === $activeBranch;
     });
-    $branchOptions = [$staffBranch => $branchOptions[$staffBranch]];
 }
 $roomIds = array_column($rooms, 'id');
 $bookings = array_values(array_filter($data['bookings'], function ($booking) use ($roomIds) {
