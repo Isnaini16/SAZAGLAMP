@@ -149,7 +149,7 @@ small {
 
 #asuransi,
 #kontak {
-    scroll-margin-top: 24px;
+    scroll-margin-top: 100px;
 }
 
 .masthead {
@@ -2317,7 +2317,7 @@ td b {
 }
 
 
-/* ===== Beranda: jurnal dengan satu kartu sorotan ===== */
+/* ===== Beranda: artikel dengan satu kartu sorotan ===== */
 .journal-spot {
     display: grid;
     grid-template-columns: 1.2fr 1fr 1fr;
@@ -2764,5 +2764,615 @@ main {
 
     main {
         animation: none;
+    }
+}
+
+
+/* ===== Label kecil (eyebrow) tanpa garis "—" di depannya ===== */
+.eyebrow>span:empty {
+    display: none;
+}
+
+
+/* ===== Halaman Cara reservasi & asuransi ===== */
+.gd-head {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 38px 0 26px;
+    text-align: center;
+}
+
+.gd-head h1 {
+    font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+}
+
+.gd-wrap {
+    padding-bottom: 64px;
+}
+
+.gd-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    max-width: 960px;
+    margin-inline: auto;
+}
+
+.gd-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 26px;
+    box-shadow: 0 16px 36px rgba(20, 45, 37, .12);
+}
+
+.gd-kicker {
+    margin: 0 0 6px;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.gd-card h2 {
+    font-family: var(--sans);
+    font-size: 1.7rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+}
+
+/* Kartu terang: Cara reservasi */
+.gd-light {
+    padding: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+}
+
+.gd-photo {
+    height: 190px;
+    overflow: hidden;
+    border-radius: 18px;
+}
+
+.gd-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.gd-light .gd-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 18px 8px 4px;
+}
+
+.gd-light .gd-kicker {
+    color: #7a877b;
+}
+
+.gd-steps {
+    display: grid;
+    gap: 12px;
+    margin: 16px 0 18px;
+    padding: 0;
+    list-style: none;
+    counter-reset: gd;
+}
+
+.gd-steps li {
+    position: relative;
+    padding-left: 42px;
+    counter-increment: gd;
+}
+
+.gd-steps li::before {
+    content: counter(gd);
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--sage);
+    color: var(--forest);
+    font-size: .82rem;
+    font-weight: 700;
+}
+
+.gd-steps b {
+    font-size: .95rem;
+}
+
+.gd-steps p {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: .86rem;
+}
+
+.gd-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+}
+
+.gd-foot small {
+    display: block;
+    color: var(--muted);
+    font-size: .8rem;
+}
+
+.gd-foot b {
+    font-size: 1.5rem;
+    color: var(--forest);
+}
+
+.gd-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px 22px;
+    border-radius: 14px;
+    background: var(--forest-dark);
+    color: #fff;
+    font-weight: 700;
+    font-size: .92rem;
+    transition: background .2s ease;
+}
+
+.gd-button:hover {
+    background: #305546;
+}
+
+/* Kartu foto: Asuransi */
+.gd-photo-card {
+    min-height: 560px;
+    color: #fff;
+    background: var(--forest);
+}
+
+.gd-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.gd-photo-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(14, 32, 26, .78) 0%, rgba(14, 32, 26, .45) 45%, rgba(14, 32, 26, .1) 70%, rgba(14, 32, 26, .35) 100%);
+}
+
+.gd-over,
+.gd-panel {
+    position: relative;
+}
+
+.gd-over {
+    padding: 26px 26px 0;
+}
+
+.gd-over .gd-kicker {
+    color: #d9e6a6;
+}
+
+.gd-over>p:not(.gd-kicker):not(.gd-price) {
+    max-width: 330px;
+    margin: 8px 0 0;
+    color: rgba(255, 255, 255, .85);
+    font-size: .88rem;
+}
+
+.gd-price {
+    margin: 22px 0 0;
+}
+
+.gd-price small {
+    display: block;
+    color: rgba(255, 255, 255, .8);
+    font-size: .82rem;
+}
+
+.gd-price b {
+    display: block;
+    font-size: 2.4rem;
+    line-height: 1.1;
+}
+
+.gd-panel {
+    margin: auto 14px 14px;
+    padding: 14px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, .95);
+    color: var(--ink);
+}
+
+.gd-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+}
+
+.gd-features li {
+    display: grid;
+    gap: 2px;
+    padding: 2px 12px;
+}
+
+.gd-features li+li {
+    border-left: 1px solid var(--line);
+}
+
+.gd-features b {
+    color: var(--forest);
+    font-size: 1.2rem;
+}
+
+.gd-features span {
+    color: var(--muted);
+    font-size: .78rem;
+    line-height: 1.35;
+}
+
+.gd-panel .gd-button {
+    width: 100%;
+}
+
+/* Kontak ramping */
+.gd-contact {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px 24px;
+    max-width: 960px;
+    margin: 24px auto 0;
+    padding: 16px 22px;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid #dde3d9;
+}
+
+.gd-contact div {
+    display: grid;
+    gap: 2px;
+}
+
+.gd-contact span,
+.gd-contact small {
+    color: var(--muted);
+    font-size: .86rem;
+}
+
+@media (max-width: 780px) {
+    .gd-cards {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+    }
+
+    .gd-photo-card {
+        min-height: 520px;
+    }
+}
+
+
+/* Latar khusus halaman Cara reservasi */
+.gd-page {
+    background: #eef2ec;
+}
+
+
+/* ===== Navbar halaman lain: kaca buram, menempel di atas, gaya pil ===== */
+.masthead:not(.on-photo) {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .42), rgba(247, 245, 238, .28));
+    border-bottom: 1px solid rgba(255, 255, 255, .55);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 6px 24px rgba(20, 45, 37, .08);
+    backdrop-filter: blur(9px) saturate(1.6);
+    -webkit-backdrop-filter: blur(9px) saturate(1.6);
+    transition: box-shadow .3s ease;
+}
+
+.masthead:not(.on-photo) .topbar {
+    min-height: 70px;
+}
+
+/* Tombol akun berbentuk pil, sama seperti di Beranda */
+.masthead:not(.on-photo) .button.small {
+    border-radius: 999px;
+    padding-inline: 16px;
+}
+
+.masthead:not(.on-photo) .button.small.outline {
+    border-color: rgba(32, 59, 48, .3);
+    background: transparent;
+}
+
+.masthead:not(.on-photo) .button.small.outline:hover {
+    background: var(--sage);
+}
+
+.masthead:not(.on-photo) .link-dark:hover {
+    color: #4d6f57;
+}
+
+@media (max-width: 780px) {
+    .masthead:not(.on-photo) .topnav {
+        justify-content: center;
+        scrollbar-width: none;
+    }
+
+    .masthead:not(.on-photo) .topnav::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+
+/* ===== Navbar melayang di atas bagian pertama (semua halaman) ===== */
+:root {
+    --nav-h: 71px;
+}
+
+/* Isi halaman naik ke belakang navbar; jarak atas menjaga konten tidak tertutup. */
+.masthead:not(.on-photo)~main {
+    margin-top: calc(-1 * var(--nav-h));
+    padding-top: var(--nav-h);
+}
+
+/* Bagian pertama yang punya warna sendiri: warnanya diteruskan sampai paling atas. */
+.masthead:not(.on-photo)~main:has(> .intro:first-child, > .dx-hero:first-child, > .gd-page:first-child) {
+    padding-top: 0;
+}
+
+.masthead:not(.on-photo)~main>.intro:first-child {
+    padding-top: calc(58px + var(--nav-h));
+}
+
+.masthead:not(.on-photo)~main>.dx-hero:first-child {
+    padding-top: calc(40px + var(--nav-h));
+}
+
+.masthead:not(.on-photo)~main>.gd-page:first-child {
+    padding-top: var(--nav-h);
+}
+
+/* Navbar di atas banner hijau tua (halaman Destinasi) */
+.masthead.on-dark {
+    transition: background .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+
+.masthead.on-dark .brand,
+.masthead.on-dark .link-dark,
+.masthead.on-dark .topnav a {
+    transition: color .35s ease, background .35s ease;
+}
+
+.masthead.on-dark.is-scrolled:not(.is-past) {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .03));
+    border-bottom-color: rgba(255, 255, 255, .14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+
+.masthead.on-dark:not(.is-past) .brand,
+.masthead.on-dark:not(.is-past) .link-dark {
+    color: #fff;
+}
+
+.masthead.on-dark:not(.is-past) .brand-dot {
+    color: #d9e6a6;
+}
+
+.masthead.on-dark:not(.is-past) .brand-emblem {
+    background: rgba(255, 255, 255, .18);
+}
+
+.masthead.on-dark:not(.is-past) .topnav a {
+    color: rgba(255, 255, 255, .82);
+}
+
+.masthead.on-dark:not(.is-past) .topnav a:hover,
+.masthead.on-dark:not(.is-past) .topnav a[aria-current] {
+    color: #fff;
+}
+
+.masthead.on-dark:not(.is-past) .topnav a[aria-current]::after {
+    background: #fff;
+}
+
+.masthead.on-dark:not(.is-past) .button.small {
+    background: #fff;
+    color: var(--forest);
+}
+
+.masthead.on-dark:not(.is-past) .button.small:hover {
+    background: var(--lime);
+}
+
+.masthead.on-dark:not(.is-past) .button.small.outline {
+    background: transparent;
+    color: #fff;
+    border-color: rgba(255, 255, 255, .55);
+}
+
+@media (max-width: 780px) {
+    .masthead:not(.on-photo)~main>.dx-hero:first-child {
+        padding-top: calc(30px + var(--nav-h));
+    }
+}
+
+
+/* Di posisi paling atas navbar bening total: latar halaman menyambung sampai atas.
+   Efek kaca baru muncul setelah halaman di-scroll. */
+.masthead:not(.on-photo) {
+    transition: background .35s ease, border-color .35s ease, box-shadow .35s ease, backdrop-filter .35s ease;
+}
+
+.masthead:not(.on-photo):not(.is-scrolled) {
+    background: transparent;
+    border-bottom-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+
+/* Navbar sembunyi saat scroll ke bawah, muncul saat scroll ke atas */
+.masthead:not(.on-photo) {
+    transition: transform .4s cubic-bezier(.22, .8, .3, 1), background .35s ease, border-color .35s ease, box-shadow .35s ease, backdrop-filter .35s ease;
+}
+
+.masthead:not(.on-photo).is-hidden:not(:focus-within) {
+    transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .masthead:not(.on-photo) {
+        transition: none;
+    }
+}
+
+
+/* ===== Halaman daftar Artikel ===== */
+.ar-head {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 38px 0 26px;
+    text-align: center;
+}
+
+.ar-head h1 {
+    font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+}
+
+.ar-wrap {
+    padding-bottom: 64px;
+}
+
+.ar-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.ar-card {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 10px 18px;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid #dde3d9;
+    transition: transform .25s ease, box-shadow .25s ease, background .25s ease, color .25s ease, border-color .25s ease;
+}
+
+.ar-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 30px rgba(20, 45, 37, .12);
+}
+
+.ar-image {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 14px;
+}
+
+.ar-image img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform .35s ease;
+}
+
+.ar-card:hover .ar-image img {
+    transform: scale(1.04);
+}
+
+.ar-tag {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--lime);
+    color: var(--forest);
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.ar-card h2 {
+    margin: 16px 8px 6px;
+    font-family: var(--sans);
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    line-height: 1.3;
+}
+
+.ar-card h2 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ar-card p {
+    margin: 0 8px;
+    color: var(--muted);
+    font-size: .86rem;
+    line-height: 1.5;
+}
+
+/* Kartu jadi hijau tua saat diarahkan kursor / diklik / di-tap */
+.ar-card:hover,
+.ar-card:active,
+.ar-card:focus-within {
+    background: var(--forest-dark);
+    border-color: var(--forest-dark);
+    color: #fff;
+}
+
+.ar-card:hover p,
+.ar-card:active p,
+.ar-card:focus-within p {
+    color: rgba(255, 255, 255, .72);
+}
+
+/* Latar halaman Artikel: hijau keabuan seperti Cara reservasi */
+.ar-page {
+    background: #eef2ec;
+}
+
+.masthead:not(.on-photo)~main:has(> .ar-page:first-child) {
+    padding-top: 0;
+}
+
+.masthead:not(.on-photo)~main>.ar-page:first-child {
+    padding-top: var(--nav-h);
+}
+
+@media (max-width: 900px) {
+    .ar-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .ar-grid {
+        grid-template-columns: 1fr;
     }
 }

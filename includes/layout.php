@@ -22,11 +22,11 @@ function render_header(string $page, string $title): void
 <body>
 <a class="skip" href="#konten">Lewati ke konten</a>
 <?php if ($page !== 'panel'): ?>
-<header class="masthead<?= $page === 'home' ? ' on-photo' : '' ?>">
+<header class="masthead<?= $page === 'home' ? ' on-photo' : ($page === 'destinations' ? ' on-dark' : '') ?>">
     <div class="wrap topbar">
         <?php brand(); ?>
         <nav class="topnav" aria-label="Navigasi utama">
-            <?php foreach (['home' => 'Beranda', 'destinations' => 'Destinasi', 'articles' => 'Jurnal', 'guide' => 'Cara Reservasi'] as $item => $label): ?>
+            <?php foreach (['home' => 'Beranda', 'destinations' => 'Destinasi', 'articles' => 'Artikel', 'guide' => 'Cara Reservasi'] as $item => $label): ?>
                 <?php $active = $page === $item || ($item === 'destinations' && in_array($page, ['branch', 'room'], true)) || ($item === 'articles' && $page === 'article'); ?>
                 <a href="<?= e(url($item)) ?>" <?= $active ? 'aria-current="page"' : '' ?>><?= e($label) ?></a>
             <?php endforeach; ?>
@@ -65,6 +65,34 @@ function render_header(string $page, string $title): void
 
     </div>
 </header>
+<script>
+// Tinggi navbar untuk CSS (--nav-h) dan warna navbar di atas banner gelap. Hanya tampilan.
+(function (bar) {
+    if (!bar) { return; }
+    var root = document.documentElement;
+    var lastY = window.scrollY;
+    function update() {
+        var y = window.scrollY;
+        root.style.setProperty('--nav-h', bar.offsetHeight + 'px');
+        bar.classList.toggle('is-scrolled', y > 8);
+        // Sembunyi saat scroll ke bawah, muncul lagi saat scroll ke atas.
+        if (Math.abs(y - lastY) > 6) {
+            bar.classList.toggle('is-hidden', y > lastY && y > bar.offsetHeight);
+            lastY = y;
+        }
+        if (y <= 8) { bar.classList.remove('is-hidden'); }
+        if (bar.classList.contains('on-dark')) {
+            var hero = document.querySelector('main > :first-child');
+            var limit = hero ? hero.offsetTop + hero.offsetHeight - bar.offsetHeight : 0;
+            bar.classList.toggle('is-past', window.scrollY > limit);
+        }
+    }
+    update();
+    window.addEventListener('resize', update);
+    window.addEventListener('scroll', update, { passive: true });
+    document.addEventListener('DOMContentLoaded', update);
+})(document.querySelector('.masthead'));
+</script>
 <?php endif; ?>
 <main id="konten">
     <?php
@@ -78,7 +106,7 @@ function render_footer(string $page, string $today): void
 <footer class="footer">
     <div class="wrap footer-grid">
         <div><?php brand(); ?><p>Enam destinasi glamping di Jawa Tengah, dari dataran tinggi sampai pesisir.</p></div>
-        <div><strong>Jelajahi</strong><a href="<?= e(url('destinations')) ?>">Destinasi</a><a href="<?= e(url('articles')) ?>">Jurnal perjalanan</a><a href="<?= e(url('reports')) ?>">Statistik reservasi</a></div>
+        <div><strong>Jelajahi</strong><a href="<?= e(url('destinations')) ?>">Destinasi</a><a href="<?= e(url('articles')) ?>">Artikel perjalanan</a><a href="<?= e(url('reports')) ?>">Statistik reservasi</a></div>
         <div><strong>Reservasi</strong><a href="<?= e(url('guide')) ?>">Cara reservasi</a><a href="<?= e(url('track')) ?>">Cek booking</a><a href="<?= e(url('guide')) ?>#kontak">Kontak</a></div>
         <div><strong>Akun</strong><a href="<?= e(url('login')) ?>">Masuk</a><a href="<?= e(url('register')) ?>">Daftar</a></div>
     </div>
@@ -165,7 +193,7 @@ function journal_card(array $article): void
 }
 
 /**
- * Kartu jurnal untuk beranda: kartu pertama disorot, sisanya kalem.
+ * Kartu artikel untuk beranda: kartu pertama disorot, sisanya kalem.
  */
 function journal_spot(array $article, bool $featured): void
 {
@@ -175,7 +203,7 @@ function journal_spot(array $article, bool $featured): void
     <article class="js-card<?= $featured ? ' is-featured' : '' ?>">
         <a class="js-image" href="<?= e($link) ?>" aria-label="Baca <?= e($article['title']) ?>"><img src="<?= e(journal_photo($article['id'])) ?>" alt="" loading="lazy"></a>
         <div class="js-body">
-            <p class="js-meta"><?= $featured ? 'Artikel pilihan' : 'Jurnal' ?><?= $date !== '' ? ' · ' . e($date) : '' ?></p>
+            <p class="js-meta"><?= $featured ? 'Artikel pilihan' : 'Artikel' ?><?= $date !== '' ? ' · ' . e($date) : '' ?></p>
             <h3><a href="<?= e($link) ?>"><?= e($article['title']) ?></a></h3>
             <p class="js-excerpt"><?= e($article['excerpt']) ?></p>
             <a class="js-link" href="<?= e($link) ?>">Baca artikel <span aria-hidden="true">→</span></a>

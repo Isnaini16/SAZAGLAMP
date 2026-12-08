@@ -88,7 +88,7 @@
     <div class="wrap feature-inner"><div><p class="eyebrow on-dark"><span></span> SAZAGLAMP Stay Protection</p><h2>Rencana bisa berubah.</h2><p>Tambahkan asuransi Rp50.000 per reservasi untuk opsi refund saat mengajukan pembatalan.</p></div><a class="button lime" href="<?= e(url('guide')) ?>#asuransi">Lihat aturan asuransi <span aria-hidden="true">→</span></a></div>
 </section>
 <section class="wrap section">
-    <div class="section-heading"><div><p class="eyebrow"><span></span> Jurnal SAZAGLAMP</p><h2>Sebelum berangkat.</h2></div><a class="button outline" href="<?= e(url('articles')) ?>">Buka jurnal <span aria-hidden="true">→</span></a></div>
+    <div class="section-heading"><div><p class="eyebrow"><span></span> Artikel SAZAGLAMP</p><h2>Sebelum berangkat.</h2></div><a class="button outline" href="<?= e(url('articles')) ?>">Buka artikel <span aria-hidden="true">→</span></a></div>
     <div class="journal-spot"><?php foreach (array_values($data['articles']) as $index => $entry): journal_spot($entry, $index === 0); endforeach; ?></div>
 </section>
 <script>
@@ -104,7 +104,7 @@
     groups.forEach(function (group) {
         document.querySelectorAll(group[0]).forEach(function (el) {
             if (group[2]) {
-                // Kartu jurnal muncul bergantian.
+                // Kartu artikel muncul bergantian.
                 Array.prototype.forEach.call(el.children, function (child, i) {
                     child.classList.add('reveal');
                     child.style.transitionDelay = (i * 120) + 'ms';
