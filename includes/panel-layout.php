@@ -13,6 +13,24 @@ function panel_table(string $tab, array $headers, array $rows, array $data, stri
         <tr data-no-result style="display:none"><td colspan="<?= count($headers) ?>">Tidak ada data yang cocok dengan pencarian.</td></tr>
         </tbody>
     </table></div>
+    <script>
+    // Label kolom untuk tampilan kartu di HP (dibaca CSS lewat data-label).
+    (function (table) {
+        var labels = Array.prototype.map.call(table.tHead.rows[0].cells, function (th) { return th.textContent.trim(); });
+        table.querySelectorAll('tbody tr[data-row]').forEach(function (row) {
+            Array.prototype.forEach.call(row.cells, function (cell, index) {
+                if (!labels[index]) { return; }
+                cell.setAttribute('data-label', labels[index]);
+                if (index === labels.length - 1 && cell.querySelector('.text-arrow')) {
+                    cell.classList.add('cell-actions');
+                }
+                var box = document.createElement('div');
+                while (cell.firstChild) { box.appendChild(cell.firstChild); }
+                cell.appendChild(box);
+            });
+        });
+    })(document.getElementById('tbl-<?= e($tab) ?>'));
+    </script>
     <?php
 }
 

@@ -17,12 +17,12 @@ function render_header(string $page, string $title): void
     <meta name="description" content="Jelajahi enam destinasi glamping di Jawa Tengah bersama SAZAGLAMP.">
     <meta name="theme-color" content="#f7f5ed">
     <title><?= e($title) ?> | SAZAGLAMP</title>
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
 </head>
 <body>
 <a class="skip" href="#konten">Lewati ke konten</a>
 <?php if ($page !== 'panel'): ?>
-<header class="masthead">
+<header class="masthead<?= $page === 'home' ? ' on-photo' : '' ?>">
     <div class="wrap topbar">
         <?php brand(); ?>
         <nav class="topnav" aria-label="Navigasi utama">
@@ -119,6 +119,35 @@ function destination_card(array $branch, array $rooms, array $dates = []): void
             <h3><a href="<?= e($link) ?>"><?= e(brand_name($branch['name'])) ?></a></h3>
             <p><?= e($branch['description']) ?></p>
             <div class="card-end"><span><small>Mulai dari</small><b><?= e(rupiah(starting_price($rooms, $branch['id']))) ?></b> / malam</span><a class="round-link" href="<?= e($link) ?>" aria-label="Lihat <?= e(brand_name($branch['name'])) ?>">→</a></div>
+        </div>
+    </article>
+    <?php
+}
+
+/**
+ * Kartu destinasi untuk carousel beranda (gaya coverflow, foto penuh).
+ */
+function destination_slide(array $branch, array $rooms, int $index): void
+{
+    $link = url('branch', ['branch' => $branch['slug']]);
+    $name = brand_name($branch['name']);
+    $roomCount = count(array_filter($rooms, function ($room) use ($branch) {
+        return $room['branch_id'] === $branch['id'] && $room['is_active'];
+    }));
+    ?>
+    <article class="df-card" data-index="<?= e($index) ?>" aria-roledescription="slide" aria-label="<?= e($name) ?>">
+        <img src="<?= e(photo($branch['id'])) ?>" alt="" loading="lazy">
+        <div class="df-top">
+            <h3><?= e(str_replace('SAZAGLAMP ', '', $name)) ?></h3>
+            <span class="df-price"><?= e(rupiah(starting_price($rooms, $branch['id']))) ?></span>
+        </div>
+        <div class="df-bottom">
+            <p><?= e($branch['description']) ?></p>
+            <div class="df-chips">
+                <span><?= e(trim(explode(',', $branch['location'])[0])) ?></span>
+                <span><?= e($roomCount) ?> tipe kamar</span>
+            </div>
+            <a class="df-button" href="<?= e($link) ?>" tabindex="-1">Lihat destinasi</a>
         </div>
     </article>
     <?php

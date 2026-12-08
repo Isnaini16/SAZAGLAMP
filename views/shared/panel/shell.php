@@ -16,6 +16,15 @@ $panelView = $panelViews[$tab] ?? 'operations.php';
         <nav class="ops-nav" aria-label="Panel pengelola">
             <?php foreach ($tabs as $key => [$label, $icon]): ?><a href="<?= e(panel_url($key, $role)) ?>" <?= $tab === $key ? 'aria-current="page"' : '' ?>><span aria-hidden="true"><?= e($icon) ?></span><?= e($label) ?></a><?php endforeach; ?>
         </nav>
+        <script>
+        // Di HP menu digeser ke samping: pastikan menu yang aktif terlihat.
+        (function (nav) {
+            var active = nav && nav.querySelector('[aria-current]');
+            if (active && nav.scrollWidth > nav.clientWidth) {
+                nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+            }
+        })(document.querySelector('.ops-nav'));
+        </script>
                 <div class="ops-exit"><a href="<?= e(url()) ?>">← Ke situs publik</a><form method="post" action="proses/logout.php" style="margin: 0;"><input type="hidden" name="csrf_token" value="<?= e($_SESSION['logout_token']) ?>"><button type="submit">Keluar</button></form></div>
     </aside>
     <div class="ops-main">
