@@ -2,6 +2,15 @@
 
 Website reservasi glamping multi-cabang dengan panel operasional untuk admin dan staff.
 
+## 🌐 Live Demo
+
+Website SAZAGLAMP telah di-deploy menggunakan layanan hosting Alwaysdata dan dapat diakses secara online melalui tautan berikut:
+
+**[https://sazaglamp.alwaysdata.net](https://sazaglamp.alwaysdata.net)**
+
+Website dapat diakses melalui browser tanpa perlu menginstal XAMPP atau menjalankan server lokal.
+Website reservasi glamping multi-cabang dengan panel operasional untuk admin dan staff.
+
 ## Anggota
 | Nama | Bagian |
 |---|---|
