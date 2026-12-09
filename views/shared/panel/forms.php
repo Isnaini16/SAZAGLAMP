@@ -48,6 +48,10 @@ $back = e(panel_url($tab, $role));
                 <?php foreach ($fields[$tab] as $name => $field):
                     [$label, $type, $required] = $field;
                     $value = $item[$name] ?? '';
+                    // Untuk kamar baru, gunakan cabang yang sedang dipilih sebagai default.
+                    if ($tab === 'rooms' && $action === 'add' && $name === 'branch_id' && $activeBranch !== 0) {
+                        $value = $activeBranch;
+                    }
                     ?>
                     <label><?= e($label) ?>
                         <?php if ($type === 'textarea'): ?><textarea name="<?= e($name) ?>" rows="3" <?= $required ? 'required' : '' ?>><?= e($value) ?></textarea>
