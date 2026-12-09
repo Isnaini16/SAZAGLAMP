@@ -207,161 +207,227 @@ ob_start();
 
     <style>
 
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
-            padding: 30px 16px;
-            background: #F2F3EA;
-            color: #233D30;
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
+            padding: 32px 16px 40px;
+            min-height: 100vh;
+            background: linear-gradient(160deg, #eef2ec, #dfe7d5);
+            color: #23352b;
+            font-family: 'Trebuchet MS', Arial, sans-serif;
+            line-height: 1.5;
         }
 
-        .ticket {
-            max-width: 760px;
+        .page-title {
+            margin: 0 0 18px;
+            text-align: center;
+            font: 700 30px/1.1 Georgia, serif;
+            color: #203b30;
+        }
+
+        /* Bingkai gelap seperti layar aplikasi */
+        .frame {
+            max-width: 430px;
             margin: 0 auto;
-            background: #FFFEFA;
-            border: 1px solid #D9DED1;
-            border-radius: 16px;
-            overflow: hidden;
+            padding: 22px 20px 20px;
+            border-radius: 30px;
+            background: #142d25;
+            color: #fff;
+            box-shadow: 0 24px 50px rgba(20, 45, 37, .28);
         }
 
-        .header {
-            background: #233D30;
-            color: white;
-            padding: 30px;
+        .frame-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
         }
 
-        .brand {
-            margin: 0;
-            font-family: Georgia, serif;
-            font-size: 34px;
-        }
+        .brand { margin: 0; font: 700 20px/1 Georgia, serif; letter-spacing: -.04em; }
+        .brand span { color: #d9e6a6; }
 
-        .header p {
-            margin: 5px 0 0;
+        .status {
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: #e4edbc;
+            color: #203b30;
             font-size: 12px;
-            letter-spacing: 2px;
+            font-weight: 700;
         }
 
-        .content {
-            padding: 30px;
+        .frame h2 { margin: 0 0 14px; font-size: 17px; }
+
+        /* Tiket putih */
+        .pass {
+            position: relative;
+            border-radius: 18px;
+            background: #fffefa;
+            color: #23352b;
         }
 
-        h1 {
-            font-family: Georgia, serif;
-            font-size: 32px;
-            font-weight: normal;
-            margin: 0 0 16px;
+        .pass-top { padding: 18px 20px 16px; }
+
+        small, .label {
+            display: block;
+            color: #6a7b6c;
+            font-size: 11px;
         }
 
-        .badge {
-            display: inline-block;
-            background: #E2EDDF;
-            color: #346448;
-            border-radius: 20px;
-            padding: 5px 14px;
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        .booking-code {
+        .code {
+            display: block;
+            margin-top: 2px;
+            font: 700 16px/1.3 ui-monospace, Consolas, monospace;
             overflow-wrap: anywhere;
-            font-family: monospace;
-            font-size: 14px;
-            color: #233D30;
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
+        .route {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 8px;
+            margin: 16px 0 6px;
         }
 
-        td {
-            padding: 12px 0;
-            border-bottom: 1px solid #E3E5DA;
-            vertical-align: top;
+        .route strong { display: block; font-size: 24px; line-height: 1.1; }
+        .route .year { font-size: 12px; color: #6a7b6c; }
+        .route .right { text-align: right; }
+
+        .route-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #e9eddf;
         }
 
-        td:first-child {
-            color: #687166;
-            width: 42%;
-            padding-right: 12px;
+        .route-icon svg { width: 18px; height: 18px; fill: none; stroke: #203b30; stroke-width: 1.8; stroke-linejoin: round; }
+
+        .place { margin: 0 0 14px; font-size: 12px; color: #6a7b6c; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px 10px;
+            padding-top: 14px;
+            border-top: 1px solid #e3e5da;
         }
 
-        td:last-child {
-            font-weight: bold;
-            text-align: right;
+        .grid b { display: block; font-size: 14px; }
+        .wide { grid-column: 1 / -1; }
+
+        /* Garis sobek dengan lekukan di kiri-kanan */
+        .cut {
+            position: relative;
+            height: 0;
+            margin: 0 18px;
+            border-top: 2px dashed #d9ded1;
         }
+
+        .cut::before,
+        .cut::after {
+            content: "";
+            position: absolute;
+            top: -12px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #142d25;
+        }
+
+        .cut::before { left: -30px; }
+        .cut::after { right: -30px; }
+
+        .pass-bottom {
+            display: grid;
+            justify-items: center;
+            gap: 8px;
+            padding: 18px 20px 20px;
+            text-align: center;
+        }
+
+        .pass-bottom img { width: 110px; height: 110px; }
+
+        /* Rincian pembayaran */
+        .details {
+            margin-top: 16px;
+            padding: 16px 18px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, .07);
+            border: 1px solid rgba(255, 255, 255, .12);
+        }
+
+        .details h3 { margin: 0 0 8px; font-size: 14px; }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .1);
+            font-size: 13px;
+        }
+
+        .row span:first-child { color: rgba(255, 255, 255, .7); }
+        .row span:last-child { font-weight: 700; text-align: right; }
 
         .total {
-            padding: 20px;
-            background: #EDF1E7;
-            margin-top: 24px;
-            border-radius: 10px;
-        }
-
-        .total strong {
-            display: block;
-            font-size: 28px;
-        }
-
-        .notice {
-            background: #EDF1E7;
-            border-left: 3px solid #78906C;
-            padding: 15px;
-            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-top: 10px;
             font-size: 13px;
         }
 
-        .footer {
-            padding: 20px;
-            text-align: center;
+        .total strong { font-size: 22px; color: #e4edbc; }
+
+        .notice {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(228, 237, 188, .12);
+            color: rgba(255, 255, 255, .85);
             font-size: 12px;
-            color: #687166;
-            border-top: 1px solid #E3E5DA;
         }
 
-        .print-button {
-            display: block;
-            margin: 25px auto;
-            padding: 13px 24px;
-            border: 0;
-            border-radius: 8px;
-            background: #233D30;
-            color: white;
-            font-weight: bold;
+        .notice.warn { background: rgba(245, 233, 205, .18); }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .print-button,
+        .back-link {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font: 700 14px 'Trebuchet MS', Arial, sans-serif;
+            text-decoration: none;
             cursor: pointer;
         }
 
+        .print-button { border: 0; background: #e4edbc; color: #203b30; }
+        .back-link { border: 1px solid rgba(255, 255, 255, .45); color: #fff; }
+
+        .footer {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 11px;
+            color: rgba(255, 255, 255, .55);
+        }
+
         @media print {
-
-            body {
-                background: white;
-                padding: 0;
-            }
-
-            .ticket {
-                border: 0;
-                border-radius: 0;
-            }
-
-            .print-button {
-                display: none;
-            }
-
-            tr {
-                break-inside: avoid;
-            }
-
-            * {
-                print-color-adjust: exact;
-                -webkit-print-color-adjust: exact;
-            }
+            body { background: white; padding: 0; }
+            .page-title, .actions { display: none; }
+            .frame { box-shadow: none; }
+            * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
         }
 
     </style>
@@ -370,159 +436,93 @@ ob_start();
 
 <body>
 
-    <article class="ticket">
+    <h1 class="page-title">Kartu menginap</h1>
 
-        <header class="header">
+    <?php
+    // Tanggal besar untuk tampilan tiket (hanya format teks).
+    $inParts = explode(' ', ticketDate($booking['check_in']));
+    $outParts = explode(' ', ticketDate($booking['check_out']));
+    ?>
 
-            <h2 class="brand">SAZAGLAMP.</h2>
+    <article class="frame">
 
-            <p>GLAMPING DI JAWA TENGAH</p>
+        <div class="frame-top">
+            <h2 class="brand">SAZAGLAMP<span>.</span></h2>
+            <span class="status"><?= ticketEscape($status) ?></span>
+        </div>
 
-        </header>
+        <h2>Bukti reservasi</h2>
 
-        <div class="content">
+        <div class="pass">
 
-            <h1>Bukti reservasi.</h1>
+            <div class="pass-top">
+                <small>Kode booking</small>
+                <b class="code"><?= ticketEscape($booking['booking_code']) ?></b>
 
-            <span class="badge">
-                <?= ticketEscape($status) ?>
-            </span>
-
-            <p>Kode booking</p>
-
-            <b class="booking-code">
-                <?= ticketEscape($booking['booking_code']) ?>
-            </b>
-
-            <table>
-
-                <tr>
-                    <td>Nama pemesan</td>
-                    <td><?= ticketEscape($booking['contact_name']) ?></td>
-                </tr>
-
-                <tr>
-                    <td>Destinasi</td>
-                    <td><?= ticketEscape($booking['branch_name']) ?></td>
-                </tr>
-
-                <tr>
-                    <td>Lokasi</td>
-                    <td><?= ticketEscape($booking['location']) ?></td>
-                </tr>
-
-                <tr>
-                    <td>Tipe kamar</td>
-                    <td><?= ticketEscape($booking['room_name']) ?></td>
-                </tr>
-
-                <tr>
-                    <td>Check-in</td>
-                    <td><?= ticketEscape(ticketDate($booking['check_in'])) ?></td>
-                </tr>
-
-                <tr>
-                    <td>Check-out</td>
-                    <td><?= ticketEscape(ticketDate($booking['check_out'])) ?></td>
-                </tr>
-
-                <tr>
-                    <td>Durasi menginap</td>
-                    <td><?= ticketEscape($nights) ?> malam</td>
-                </tr>
-
-                <tr>
-                    <td>Jumlah unit</td>
-                    <td><?= ticketEscape($booking['quantity']) ?> unit</td>
-                </tr>
-
-                <tr>
-                    <td>Jumlah tamu</td>
-                    <td><?= ticketEscape($booking['guest_count']) ?> orang</td>
-                </tr>
-
-                <tr>
-                    <td>Tarif per malam</td>
-                    <td><?= ticketRupiah($booking['price_per_night']) ?></td>
-                </tr>
-
-                <tr>
-                    <td>Subtotal kamar</td>
-                    <td><?= ticketRupiah($booking['subtotal']) ?></td>
-                </tr>
-
-                <tr>
-                    <td>Asuransi</td>
-                    <td><?= ticketRupiah($booking['insurance_fee']) ?></td>
-                </tr>
-
-                <tr>
-                    <td>Metode pembayaran</td>
-                    <td><?= ticketEscape($paymentMethod) ?></td>
-                </tr>
-
-                <tr>
-                    <td>Waktu pembayaran</td>
-                    <td><?= ticketEscape($booking['paid_at']) ?> WIB</td>
-                </tr>
-
-            </table>
-
-            <div class="total">
-
-                Total pembayaran
-
-                <strong>
-                    <?= ticketRupiah($booking['total_amount']) ?>
-                </strong>
-
-            </div>
-
-            <?php if ($booking['cancellation_status'] === 'pending'): ?>
-
-                <div class="notice">
-
-                    Reservasi ini memiliki pengajuan pembatalan
-                    yang masih menunggu persetujuan pengelola.
-
+                <div class="route">
+                    <div>
+                        <small>Check-in</small>
+                        <strong><?= ticketEscape(($inParts[0] ?? '') . ' ' . ($inParts[1] ?? '')) ?></strong>
+                        <span class="year"><?= ticketEscape($inParts[2] ?? '') ?></span>
+                    </div>
+                    <span class="route-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4 3 20h18L12 4z"/><path d="M12 4v16M9.5 20l2.5-5 2.5 5"/></svg></span>
+                    <div class="right">
+                        <small>Check-out</small>
+                        <strong><?= ticketEscape(($outParts[0] ?? '') . ' ' . ($outParts[1] ?? '')) ?></strong>
+                        <span class="year"><?= ticketEscape($outParts[2] ?? '') ?></span>
+                    </div>
                 </div>
 
-            <?php endif; ?>
+                <p class="place"><?= ticketEscape($booking['branch_name']) ?> · <?= ticketEscape($booking['location']) ?></p>
 
-            <div class="notice">
+                <div class="grid">
+                    <div class="wide"><small>Tipe kamar</small><b><?= ticketEscape($booking['room_name']) ?></b></div>
+                    <div><small>Durasi</small><b><?= ticketEscape($nights) ?> malam</b></div>
+                    <div><small>Unit</small><b><?= ticketEscape($booking['quantity']) ?></b></div>
+                    <div><small>Tamu</small><b><?= ticketEscape($booking['guest_count']) ?> orang</b></div>
+                    <div class="wide"><small>Nama pemesan</small><b><?= ticketEscape($booking['contact_name']) ?></b></div>
+                </div>
+            </div>
 
-                Simpan bukti reservasi ini dan tunjukkan kode
-                booking kepada staff saat check-in.
+            <div class="cut" aria-hidden="true"></div>
 
-                <br><br>
-
-                Dokumen ini merupakan bukti reservasi simulasi.
-                Tidak ada transaksi uang sungguhan.
-
-                <br><br>
-
-                Status reservasi terbaru harus diperiksa kembali
-                melalui website SAZAGLAMP.
-
+            <div class="pass-bottom">
+                <img src="../assets/img/qr-card.png" alt="Ilustrasi QR kartu menginap">
+                <small>Tunjukkan kode booking kepada staff saat check-in</small>
             </div>
 
         </div>
 
-        <footer class="footer">
+        <section class="details">
+            <h3>Rincian pembayaran</h3>
+            <div class="row"><span>Tarif per malam</span><span><?= ticketRupiah($booking['price_per_night']) ?></span></div>
+            <div class="row"><span>Subtotal kamar</span><span><?= ticketRupiah($booking['subtotal']) ?></span></div>
+            <div class="row"><span>Asuransi</span><span><?= ticketRupiah($booking['insurance_fee']) ?></span></div>
+            <div class="row"><span>Metode pembayaran</span><span><?= ticketEscape($paymentMethod) ?></span></div>
+            <div class="row"><span>Waktu pembayaran</span><span><?= ticketEscape($booking['paid_at']) ?> WIB</span></div>
+            <div class="total"><span>Total pembayaran</span><strong><?= ticketRupiah($booking['total_amount']) ?></strong></div>
+        </section>
 
-            SAZAGLAMP &middot; Prototipe tugas Pemrograman Web
+        <?php if ($booking['cancellation_status'] === 'pending'): ?>
+            <div class="notice warn">
+                Reservasi ini memiliki pengajuan pembatalan yang masih menunggu persetujuan pengelola.
+            </div>
+        <?php endif; ?>
 
-        </footer>
+        <div class="notice">
+            Simpan bukti reservasi ini dan tunjukkan kode booking kepada staff saat check-in.
+            Dokumen ini merupakan bukti reservasi simulasi. Tidak ada transaksi uang sungguhan.
+            Status reservasi terbaru harus diperiksa kembali melalui website SAZAGLAMP.
+        </div>
+
+        <div class="actions">
+            <button class="print-button" type="button" onclick="window.print()">↓ Cetak / Simpan PDF</button>
+            <a class="back-link" href="../index.php?page=account">Kembali ke akun</a>
+        </div>
+
+        <p class="footer">SAZAGLAMP · Prototipe tugas Pemrograman Web</p>
 
     </article>
-
-    <button
-        class="print-button"
-        type="button"
-        onclick="window.print()"
-    >
-        Cetak / Simpan sebagai PDF
-    </button>
 
 </body>
 

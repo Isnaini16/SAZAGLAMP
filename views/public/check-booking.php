@@ -265,13 +265,7 @@ if ($booking) {
 
                 <h2>Kartu menginap</h2>
 
-                <div class="stay-card">
-
-                    <?php booking_details($booking, $bookingRooms); ?>
-
-                    <img src="assets/img/qr-card.png" width="98" height="98" alt="Ilustrasi QR kartu menginap">
-
-                </div>
+                <?php stay_ticket($booking, $bookingRooms); ?>
 
                 <small>QR kartu menginap merupakan ilustrasi untuk simulasi.</small>
 

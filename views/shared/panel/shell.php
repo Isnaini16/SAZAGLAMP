@@ -13,12 +13,13 @@ $panelView = $panelViews[$tab] ?? 'operations.php';
     <aside class="ops-side">
         <?php brand(); ?>
                 <div class="ops-workspace"><span class="avatar"><?= e(mb_strtoupper(mb_substr($authUser['name'], 0, 2))) ?></span><div><b><?= e($authUser['name']) ?></b><small><?= e($activeBranchLabel) ?></small></div></div>
+        <?php $branchPeriod = in_array($tab, ['dashboard', 'reports'], true) ? ['from' => $period['from_key'], 'to' => $period['to_key']] : []; ?>
         <div class="branch-switch" style="margin:10px 0 4px">
             <label for="branch-switch" style="display:block;font-size:.78rem;color:#c8d7c4;margin-bottom:4px">Cabang aktif</label>
             <select id="branch-switch" aria-label="Pilih cabang aktif" style="width:100%;padding:9px 10px;background:#274438;color:#fff;border:1px solid #3c5548;border-radius:8px;font:inherit" onchange="if (this.value) { window.location.href = this.value; }">
-                <option value="<?= e(panel_url($tab, $role, ['cabang' => 0])) ?>" <?= $activeBranch === 0 ? 'selected' : '' ?>>Semua cabang</option>
+                <option value="<?= e(panel_url($tab, $role, ['cabang' => 0] + $branchPeriod)) ?>" <?= $activeBranch === 0 ? 'selected' : '' ?>>Semua cabang</option>
                 <?php foreach ($branchOptions as $branchId => $branchName): ?>
-                    <option value="<?= e(panel_url($tab, $role, ['cabang' => (int) $branchId])) ?>" <?= $activeBranch === (int) $branchId ? 'selected' : '' ?>><?= e($branchName) ?></option>
+                    <option value="<?= e(panel_url($tab, $role, ['cabang' => (int) $branchId] + $branchPeriod)) ?>" <?= $activeBranch === (int) $branchId ? 'selected' : '' ?>><?= e($branchName) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>

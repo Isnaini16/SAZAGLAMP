@@ -6,15 +6,17 @@ $profile = $currentUser;
 $profile['phone'] = $profile['phone'] ?? '';
 $profile['address'] = $profile['address'] ?? '';
 
-intro('Akun SAZAGLAMP', 'Akun saya.', 'Lihat riwayat menginap, pengajuan pembatalan, dan data kontakmu.');
 ?>
 
-<div class="wrap section stack">
-
-    <section class="box stack">
-        <h2>Selamat datang, <?= e($profile['name']) ?>!</h2>
+<header class="ac-hero">
+    <div class="wrap ac-hero-inner">
+        <p class="eyebrow on-dark"><span></span> Akun SAZAGLAMP</p>
+        <h1>Selamat datang, <em><?= e($profile['name']) ?>!</em></h1>
         <p>Kamu berhasil masuk ke akun SAZAGLAMP.</p>
-    </section>
+    </div>
+</header>
+
+<div class="wrap section stack">
 
     <?php require __DIR__ . '/reservation-history.php'; ?>
 
