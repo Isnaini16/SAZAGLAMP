@@ -14,8 +14,8 @@ Website reservasi glamping multi-cabang dengan panel operasional untuk admin dan
 ## Anggota
 | Nama | Bagian |
 |---|---|
-| Adinda | (isi sesuai pembagian) |
-| Ade | (isi sesuai pembagian) |
+| Adinda | Database & ERD |
+| Ade | Frontend UI/UX |
 | Salsa | Backend admin dan staff |
 | Zahrah | Backend user |
 
@@ -49,6 +49,14 @@ PHP native, MySQL/MariaDB (database `db_sazaglamp`), PDO untuk panel admin/staff
 | Kelola artikel | Ya | Ya |
 | Kelola akun pengguna | Ya | Tidak |
 | Log aktivitas | Ya | Tidak |
+
+## UI/UX
+1. Konsistensi Tampilan
+   - Satu palet warna di seluruh halaman (hijau hutan, krem, hijau keabuan), dengan huruf serif untuk judul dan sans-serif untuk isi.
+   - Navbar kaca transparan yang sama di semua halaman: putih di atas foto, berubah saat di-scroll,
+     tersembunyi saat scroll ke bawah dan muncul lagi saat scroll ke atas.
+   - Pola judul seragam: label kecil (eyebrow) dan judul, tanpa kotak besar di atas halaman.
+
 
 ## Keamanan
 - Query memakai prepared statement (PDO), terlindung dari SQL injection.
